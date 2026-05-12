@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- ✅ RESPONSIVE: Proper viewport meta tag — essential for mobile scaling -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Macrome Electronics — POS & Inventory System</title>
+
+<!-- ── Favicon: inline SVG lightning bolt in royal-blue rounded square ── -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F4C81'/%3E%3Cpolygon points='18,4 10,18 16,18 14,28 22,14 16,14' fill='%23FF8C42'/%3E%3C/svg%3E">
+<!-- Apple touch icon for iOS home screen -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230F4C81'/%3E%3Cpolygon points='104,20 56,100 90,100 76,160 126,78 92,78' fill='%23FF8C42'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0F4C81">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+
+/* ═══════════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   Using CSS custom properties (variables) for consistent theming
+   and to enable smooth dark/light mode transitions.
+═══════════════════════════════════════════════════════════════════ */
+:root {
+  --royal:      #0F4C81;
+  --royal-d:    #0a3560;
+  --royal-l:    #1a6ab5;
+  --royal-xl:   #2d8ef0;
+  --orange:     #FF8C42;
+  --orange-l:   #FFB380;
+  --orange-d:   #d96a1e;
+  --success:    #22C55E;
+  --warning:    #F59E0B;
+  --danger:     #EF4444;
+  --info:       #3B82F6;
+  --font:       'DM Sans', sans-serif;
+  --display:    'Syne', sans-serif;
+  --r:          10px;
+  --r-lg:       14px;
+  --r-xl:       18px;
+
+  /* ✅ RESPONSIVE: Using rem for base font so it scales with user preferences */
+  --sidebar-w: 230px;
+  --sidebar-collapsed-w: 64px;
+  --topbar-h: 56px;
+
+  /* Smooth transitions for layout changes */
+  --transition-base: 0.2s ease;
+  --transition-sidebar: 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── DARK THEME ─ */
+[data-theme="dark"] {
+  --bg:         #0D1117;
+  --bg2:        #161B27;
+  --bg3:        #1E2535;
+  --bg4:        #252D3F;
+  --card:       #1E2535;
+  --card2:      #252D3F;
+  --border:     rgba(255,255,255,0.07);
+  --border2:    rgba(255,255,255,0.13);
+  --text:       #EAF0FB;
+  --text2:      #8A97B0;
+  --text3:      #4A5568;
+  --sidebar:    #0D1117;
+  --overlay-bg: rgba(0,0,0,0.75);
+}
+
+/* ── LIGHT THEME ─ */
+[data-theme="light"] {
+  --bg:         #F0F4FA;
+  --bg2:        #FFFFFF;
+  --bg3:        #E8EEF8;
+  --bg4:        #DDE4F0;
+  --card:       #FFFFFF;
+  --card2:      #F8FAFD;
+  --border:     rgba(0,0,0,0.07);
+  --border2:    rgba(0,0,0,0.13);
+  --text:       #111827;
+  --text2:      #4B5563;
+  --text3:      #9CA3AF;
+  --sidebar:    #111827;
+  --overlay-bg: rgba(0,0,0,0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESET & BASE
+   Mobile-first font sizing using rem units.
+═══════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ✅ RESPONSIVE: Base 14px → scales rem units throughout */
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  /* Prevent horizontal scroll at root */
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  /* ✅ RESPONSIVE: On mobile, allow full scrolling (no overflow:hidden on body) */
+  height: 100%;
+  min-height: 100vh;
+  transition: background var(--transition-base), color var(--transition-base);
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+
+button {
+  cursor: pointer;
+  font-family: var(--font);
+  border: none;
+  outline: none;
+  /* ✅ RESPONSIVE: Touch-friendly minimum target size */
+  min-height: 36px;
+}
+
+/* ✅ RESPONSIVE: Touch-friendly inputs */
+input, select, textarea {
+  font-family: var(--font);
+  outline: none;
+  /* Prevent iOS zoom on focus (requires font-size >= 16px in inputs) */
+  font-size: 16px;
+}
+
+/* On larger screens, bring input font back to design size */
+@media (min-width: 768px) {
+  input, select, textarea { font-size: 13px; }
+}
+
+/* ✅ RESPONSIVE: Images always scale within container */
+img { max-width: 100%; height: auto; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   APP LAYOUT — DESKTOP-FIRST SHELL, MOBILE OVERRIDE
+   Desktop: sidebar (fixed) + main (flex-1)
+   Mobile: full-width main, sidebar as overlay drawer
+═══════════════════════════════════════════════════════════════════ */
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SIDEBAR — RESPONSIVE BEHAVIOR
+   Desktop (>768px): fixed sidebar, collapses to icon-only rail
+   Mobile (≤768px): hidden off-canvas drawer, slides in as overlay
+═══════════════════════════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  z-index: 200;
+  transition: width var(--transition-sidebar), min-width var(--transition-sidebar), transform var(--transition-sidebar);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* ✅ Desktop collapsed state: icon-only rail */
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed-w);
+  min-width: var(--sidebar-collapsed-w);
+}
+
+/* Sidebar header */
+.sidebar-head {
+  padding: 1.25rem 1rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--royal), var(--royal-l));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: var(--display); font-size: 15px;
+  font-weight: 800; color: #fff;
+  letter-spacing: -.3px;
+  transition: opacity var(--transition-base), width var(--transition-base);
+}
+.logo-sub {
+  font-size: 9px; color: var(--orange);
+  letter-spacing: 1.8px; text-transform: uppercase;
+  margin-top: 1px;
+  transition: opacity var(--transition-base);
+}
+
+.sidebar.collapsed .logo-text,
+.sidebar.collapsed .logo-sub { opacity: 0; pointer-events: none; }
+
+/* Nav groups */
+.nav-group { padding: 0.5rem 0; flex-shrink: 0; }
+
+.nav-group-label {
+  font-size: 9px; letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  padding: 6px 1rem 3px;
+  overflow: hidden; white-space: nowrap;
+  transition: opacity var(--transition-base);
+}
+.sidebar.collapsed .nav-group-label { opacity: 0; }
+
+/* ✅ RESPONSIVE: Touch-friendly nav items */
+.nav-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  color: rgba(255,255,255,0.48);
+  font-size: 13px; font-weight: 500;
+  transition: all 0.15s; position: relative;
+  overflow: hidden; white-space: nowrap;
+  min-height: 44px; /* touch target */
+}
+.nav-item:hover { color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.04); }
+.nav-item.active { color: #fff; background: rgba(15,76,129,0.45); }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 18%; height: 64%;
+  width: 3px; background: var(--orange); border-radius: 0 3px 3px 0;
+}
+
+.nav-icon { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; }
+
+.nav-label-txt { transition: opacity var(--transition-base); }
+.sidebar.collapsed .nav-label-txt { opacity: 0; }
+
+.nav-badge {
+  background: var(--danger); color: #fff;
+  font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 10px;
+  margin-left: auto; flex-shrink: 0;
+  transition: opacity var(--transition-base);
+}
+.sidebar.collapsed .nav-badge { opacity: 0; }
+
+/* Sidebar footer */
+.sidebar-footer {
+  margin-top: auto; padding: 0.75rem 0.625rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  flex-shrink: 0;
+}
+
+.branch-pill {
+  background: rgba(255,140,66,0.12);
+  border: 1px solid rgba(255,140,66,0.22);
+  border-radius: 10px; padding: 10px 12px;
+  overflow: hidden; white-space: nowrap;
+  cursor: pointer; transition: background 0.15s;
+}
+.branch-pill:hover { background: rgba(255,140,66,0.2); }
+.branch-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--success); display: inline-block;
+  margin-right: 6px; animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+.branch-name { font-size: 12px; font-weight: 700; color: var(--orange); }
+.branch-role { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+.sidebar.collapsed .branch-name,
+.sidebar.collapsed .branch-role { opacity: 0; }
+
+/* ✅ MOBILE: Sidebar overlay backdrop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--overlay-bg);
+  z-index: 199;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+.sidebar-backdrop.visible {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MAIN CONTENT AREA
+═══════════════════════════════════════════════════════════════════ */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0; /* critical: prevents flex child from overflowing */
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOPBAR — RESPONSIVE
+   Desktop: full topbar with branch selector visible
+   Mobile: condensed with hamburger + minimal actions
+═══════════════════════════════════════════════════════════════════ */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  /* ✅ RESPONSIVE: Use rem padding */
+  padding: 0 1.25rem;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  /* Prevent topbar from wrapping */
+  min-width: 0;
+}
+
+.topbar-toggle {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  /* ✅ RESPONSIVE: Always visible — controls sidebar on all sizes */
+}
+.topbar-toggle:hover { background: var(--bg3); color: var(--text); }
+
+.page-title {
+  font-family: var(--display);
+  font-size: clamp(13px, 2vw, 17px); /* ✅ fluid type */
+  font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0; flex: 1;
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex; align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ✅ RESPONSIVE: Branch selector hidden on small screens, shown via other UI */
+.branch-select {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px;
+  font-size: 12px; font-weight: 600;
+  color: var(--text); cursor: pointer;
+}
+
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card2); color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 15px;
+  transition: all 0.15s; position: relative;
+  flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--bg3); color: var(--text); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--danger); border: 2px solid var(--card);
+}
+
+.avatar-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--royal), var(--royal-xl));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 700;
+  cursor: pointer; flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONTENT AREA
+═══════════════════════════════════════════════════════════════════ */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  /* ✅ RESPONSIVE: Fluid padding using clamp */
+  padding: clamp(12px, 2vw, 20px);
+  /* Prevent horizontal overflow */
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; /* smooth iOS scroll */
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BUTTONS — TOUCH-FRIENDLY SIZING
+   All buttons meet 44px minimum touch target on mobile.
+═══════════════════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center;
+  gap: 6px;
+  /* ✅ RESPONSIVE: rem padding; min touch height */
+  padding: 0.5rem 1rem;
+  min-height: 36px;
+  border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none;
+  transition: all 0.15s;
+  font-family: var(--font); line-height: 1;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--royal); color: #fff; }
+.btn-primary:hover { background: var(--royal-l); transform: translateY(-1px); }
+.btn-orange { background: var(--orange); color: #fff; }
+.btn-orange:hover { background: var(--orange-d); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-success { background: rgba(34,197,94,.12); color: var(--success); border: 1px solid rgba(34,197,94,.2); }
+.btn-danger { background: rgba(239,68,68,.12); color: var(--danger); border: 1px solid rgba(239,68,68,.2); }
+.btn-warning { background: rgba(245,158,11,.12); color: var(--warning); border: 1px solid rgba(245,158,11,.2); }
+.btn-sm { padding: 0.3rem 0.625rem; font-size: 12px; min-height: 30px; }
+.btn-lg { padding: 0.75rem 1.25rem; font-size: 14px; border-radius: 10px; }
+/* ✅ RESPONSIVE: Full-width button for mobile CTAs */
+.btn-xl { padding: 0.875rem 1.5rem; font-size: 15px; border-radius: 12px; width: 100%; justify-content: center; }
+.btn:active { transform: scale(.98); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════════════════════ */
+.card {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  padding: clamp(12px, 2vw, 18px); /* ✅ fluid padding */
+}
+.card-sm {
+  background: var(--card);
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  padding: 0.75rem 0.875rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   KPI GRID — RESPONSIVE
+   Desktop: 4 columns
+   Tablet (≤1024px): 2 columns
+   Mobile (≤480px): 2 columns compact
+═══════════════════════════════════════════════════════════════════ */
+.kpi-grid {
+  display: grid;
+  /* ✅ RESPONSIVE: auto-fill with min 200px, max equal share */
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(8px, 1.5vw, 14px);
+  margin-bottom: clamp(12px, 2vw, 18px);
+}
+
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 1rem 1.125rem;
+  position: relative; overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+.kpi-card::after {
+  content: ''; position: absolute;
+  top: -10px; right: -10px;
+  width: 70px; height: 70px; border-radius: 50%; opacity: .1;
+}
+.kpi-blue::after { background: var(--royal-xl); }
+.kpi-orange::after { background: var(--orange); }
+.kpi-green::after { background: var(--success); }
+.kpi-red::after { background: var(--danger); }
+.kpi-accent {
+  width: 3px; height: 36px; border-radius: 2px;
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+}
+.kpi-label {
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: .9px; color: var(--text2);
+  font-weight: 600; margin-bottom: 5px;
+}
+.kpi-value {
+  font-family: var(--display);
+  /* ✅ RESPONSIVE: fluid font size */
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 4px;
+}
+.kpi-sub { font-size: 11px; color: var(--text3); }
+.kpi-change { font-size: 12px; font-weight: 600; }
+.kpi-up { color: var(--success); }
+.kpi-down { color: var(--danger); }
+.kpi-icon {
+  position: absolute; right: 14px; top: 14px;
+  font-size: 22px; opacity: .7;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE GRID HELPERS
+   Using CSS Grid with auto-responsive column patterns.
+═══════════════════════════════════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.chart-2col { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+.mb-3 { margin-bottom: 0.75rem; } .mb-4 { margin-bottom: 1rem; } .mb-5 { margin-bottom: 1.25rem; }
+.mt-3 { margin-top: 0.75rem; } .mt-4 { margin-top: 1rem; }
+.flex { display: flex; align-items: center; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-wrap { flex-wrap: wrap; }
+.w-full { width: 100%; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.badge-green { background: rgba(34,197,94,.12); color: var(--success); }
+.badge-red { background: rgba(239,68,68,.12); color: var(--danger); }
+.badge-orange { background: rgba(255,140,66,.12); color: var(--orange); }
+.badge-blue { background: rgba(15,76,129,.18); color: var(--royal-l); }
+.badge-gray { background: var(--bg3); color: var(--text2); }
+.badge-purple { background: rgba(139,92,246,.12); color: #8B5CF6; }
+.badge-yellow { background: rgba(245,158,11,.12); color: var(--warning); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   TABLE — RESPONSIVE
+   ✅ Tables scroll horizontally on small screens via .table-wrap
+   The wrapper gets -webkit-overflow-scrolling for smooth iOS scroll.
+═══════════════════════════════════════════════════════════════════ */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  /* Subtle scroll hint on mobile */
+  border-radius: var(--r);
+}
+table { width: 100%; border-collapse: collapse; min-width: 480px; }
+th {
+  text-align: left; padding: 9px 12px;
+  font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: .9px; color: var(--text3);
+  font-weight: 700; border-bottom: 1px solid var(--border);
+  background: var(--card2); white-space: nowrap;
+}
+td {
+  padding: 10px 12px; font-size: 13px;
+  color: var(--text); border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.1s; }
+tbody tr:hover td { background: var(--bg3); }
+
+/* ── SECTION TITLE ── */
+.section-title { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--text); }
+
+/* ── SEARCH BAR ── */
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 12px;
+  transition: border 0.15s;
+  /* ✅ RESPONSIVE: no fixed width here — set via parent or style */
+}
+.search-bar:focus-within { border-color: var(--royal-l); }
+.search-bar input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 13px; font-family: var(--font); flex: 1;
+}
+.search-bar input::placeholder { color: var(--text3); }
+.search-icon { color: var(--text3); font-size: 15px; }
+
+/* ── FORM ── */
+.form-group { margin-bottom: 0.75rem; }
+/* ✅ RESPONSIVE: form-row stacks on mobile */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+label {
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  text-transform: uppercase; letter-spacing: .6px;
+  display: block; margin-bottom: 4px;
+}
+.field {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.625rem 0.7rem;
+  font-size: 13px; color: var(--text); font-family: var(--font);
+  width: 100%; transition: border 0.15s;
+  /* ✅ RESPONSIVE: min-height for touch */
+  min-height: 40px;
+}
+.field:focus { border-color: var(--royal-l); background: var(--card); }
+select.field { cursor: pointer; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODAL — RESPONSIVE
+   Desktop: centered dialog
+   Tablet: 95vw max-width
+   Mobile: bottom sheet style (slides up)
+═══════════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: var(--overlay-bg);
+  z-index: 999;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+  /* ✅ RESPONSIVE: padding so modals don't touch screen edges */
+  padding: 1rem;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border2);
+  padding: clamp(16px, 3vw, 24px);
+  width: 520px;
+  /* ✅ RESPONSIVE: never wider than viewport */
+  max-width: min(520px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(12px);
+  transition: transform 0.2s;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-lg { width: 680px; max-width: min(680px, 95vw); }
+.modal-title {
+  font-family: var(--display); font-size: 18px;
+  font-weight: 700; margin-bottom: 1.125rem; color: var(--text);
+  /* Leave room for close button */
+  padding-right: 2rem;
+}
+.modal-close {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 28px; height: 28px; border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card2); color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.modal-close:hover { background: var(--bg3); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   POS LAYOUT — RESPONSIVE
+   Desktop: side-by-side products + cart panel
+   Mobile: full-width products, cart slides in as overlay
+═══════════════════════════════════════════════════════════════════ */
+.pos-page {
+  display: none;
+  grid-template-columns: 1fr 360px;
+  height: calc(100vh - var(--topbar-h));
+  overflow: hidden;
+}
+/* JS sets display:grid — treat as "active" state */
+.pos-page[style*="grid"] { display: grid !important; }
+
+.pos-left {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem;
+  background: var(--bg);
+  -webkit-overflow-scrolling: touch;
+  /* Explicit height so it scrolls independently on all sizes */
+  height: 100%;
+  min-height: 0;
+}
+
+.pos-right {
+  background: var(--card);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  /* Transition used by mobile slide-in */
+  transition: transform var(--transition-sidebar);
+}
+
+/* ✅ MOBILE: Cart panel toggles as overlay from right */
+.pos-cart-toggle { display: none; }
+
+.cat-filters {
+  display: flex; gap: 6px;
+  flex-wrap: wrap; margin-bottom: 14px;
+}
+.cat-pill {
+  padding: 6px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--border);
+  color: var(--text2); background: var(--card2);
+  transition: all 0.15s;
+  /* ✅ RESPONSIVE: touch-friendly */
+  min-height: 34px; display: flex; align-items: center;
+}
+.cat-pill:hover { border-color: var(--royal-l); color: var(--royal-l); }
+.cat-pill.active { border-color: var(--royal); background: var(--royal); color: #fff; }
+
+/* ✅ RESPONSIVE: Product grid — auto-fill 3 cols desktop, 2 tablet, 2 mobile */
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px; margin-top: 12px;
+}
+.prod-card {
+  background: var(--card2); border: 1.5px solid var(--border);
+  border-radius: var(--r-lg); padding: 12px;
+  cursor: pointer; transition: all 0.15s;
+  position: relative; overflow: hidden;
+}
+.prod-card:hover { border-color: var(--royal-l); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,76,129,.15); }
+.prod-card:active { transform: scale(.97); }
+.prod-card.out { opacity: .55; cursor: not-allowed; }
+.prod-emoji {
+  width: 100%; height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; border-radius: 8px;
+  background: var(--bg3); margin-bottom: 9px;
+}
+.prod-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prod-sku { font-size: 10px; color: var(--text3); margin-bottom: 6px; }
+.prod-price { font-size: 13px; font-weight: 800; color: var(--royal-l); }
+.prod-stock-badge { position: absolute; top: 8px; right: 8px; font-size: 9px; padding: 2px 6px; }
+
+/* CART PANEL */
+.cart-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.cart-items { flex: 1; overflow-y: auto; padding: 10px 14px; -webkit-overflow-scrolling: touch; }
+.cart-empty {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; color: var(--text3); text-align: center; gap: 8px;
+}
+.cart-empty-icon { font-size: 40px; opacity: .5; }
+.cart-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.cart-item:last-child { border-bottom: none; }
+.cart-emoji {
+  width: 36px; height: 36px; background: var(--bg3);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.cart-info { flex: 1; min-width: 0; }
+.cart-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-unit { font-size: 11px; color: var(--text3); }
+.cart-controls { display: flex; align-items: center; gap: 4px; }
+.qty-btn {
+  width: 26px; height: 26px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg3);
+  color: var(--text); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; transition: all 0.15s;
+}
+.qty-btn:hover { background: var(--royal); color: #fff; border-color: var(--royal); }
+.qty-num { font-size: 13px; font-weight: 700; width: 22px; text-align: center; }
+.cart-line-price { font-size: 12px; font-weight: 700; color: var(--orange); white-space: nowrap; }
+.cart-foot { padding: 14px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.totals-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.totals-label { font-size: 12px; color: var(--text2); }
+.totals-val { font-size: 13px; font-weight: 600; }
+.grand-total { font-family: var(--display); font-size: 22px; font-weight: 800; color: var(--text); }
+.divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+/* ✅ RESPONSIVE: Payment tabs — 4 cols always, smaller text on mobile */
+.pay-tabs { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; margin: 10px 0; }
+.pay-tab {
+  padding: 7px 4px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--card2);
+  cursor: pointer; text-align: center;
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  transition: all 0.15s;
+}
+.pay-tab:hover { border-color: var(--royal-l); color: var(--royal-l); }
+.pay-tab.active { border-color: var(--orange); background: rgba(255,140,66,.1); color: var(--orange); }
+
+/* ── RECEIPT ── */
+.receipt {
+  background: #fff; color: #111;
+  font-family: 'Courier New', monospace; font-size: 12px;
+  padding: 20px; border-radius: 8px; max-width: 280px; margin: 0 auto;
+}
+.receipt-logo { text-align: center; margin-bottom: 10px; }
+.receipt-biz { font-weight: 700; font-size: 14px; }
+.receipt-sub { font-size: 10px; color: #555; }
+.dashed { border-top: 1px dashed #bbb; margin: 7px 0; }
+.receipt-row { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 11px; }
+.receipt-total { font-weight: 700; font-size: 13px; }
+
+/* ── STOCK BAR ── */
+.stock-bar { height: 3px; background: var(--bg3); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.stock-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 2px;
+  background: var(--bg3); border-radius: 10px; padding: 3px;
+  /* ✅ RESPONSIVE: allow tabs to scroll on mobile */
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+}
+.tabs::-webkit-scrollbar { height: 0; } /* hide scrollbar on tab strip */
+.tab {
+  padding: 6px 14px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--text2); transition: all 0.15s;
+  white-space: nowrap;
+}
+.tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+/* ── STATUS DOTS ── */
+.status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.dot-green { background: var(--success); }
+.dot-orange { background: var(--orange); }
+.dot-red { background: var(--danger); }
+.dot-gray { background: var(--text3); }
+
+/* ── AVATAR ── */
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--royal), var(--royal-xl));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 11px; font-weight: 800; flex-shrink: 0;
+}
+.avatar-sm { width: 26px; height: 26px; font-size: 10px; }
+
+/* ── PROGRESS ── */
+.progress { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+
+/* ── TOAST ── */
+.toast-container {
+  position: fixed; bottom: 1.25rem; right: 1.25rem;
+  z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+  /* ✅ RESPONSIVE: max width on mobile */
+  max-width: calc(100vw - 2.5rem);
+}
+.toast {
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 12px 16px; font-size: 13px;
+  font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  display: flex; align-items: center; gap: 10px;
+  animation: toast-in .25s ease;
+  min-width: 220px; color: var(--text);
+}
+@keyframes toast-in { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+.toast-icon { font-size: 16px; }
+.toast-dismiss { margin-left: auto; cursor: pointer; color: var(--text3); font-size: 16px; }
+
+/* ── CHART CONTAINERS ── */
+.chart-box { position: relative; height: 200px; }
+.chart-box-lg { position: relative; height: clamp(180px, 25vh, 240px); }
+.chart-box-sm { position: relative; height: 160px; }
+
+/* ── ANALYTICS ── */
+.branch-card {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px; transition: all 0.15s;
+}
+.branch-card:hover { border-color: var(--royal-l); }
+.rank-num { font-family: var(--display); font-size: 22px; font-weight: 800; color: var(--border2); }
+
+/* ── DASHBOARD QUICK ACTIONS ── */
+.quick-action {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: clamp(10px, 2vw, 14px);
+  cursor: pointer; text-align: center; transition: all 0.15s;
+}
+.quick-action:hover { border-color: var(--royal-l); background: var(--bg3); transform: translateY(-2px); }
+.quick-icon { font-size: clamp(20px, 3vw, 24px); margin-bottom: 7px; }
+.quick-label { font-size: 12px; font-weight: 600; color: var(--text2); }
+
+/* ── SETTINGS ── */
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  gap: 1rem; /* prevent overlap */
+}
+.setting-row:last-child { border-bottom: none; }
+.toggle {
+  width: 40px; height: 22px; background: var(--bg3);
+  border-radius: 11px; position: relative; cursor: pointer;
+  transition: background .2s; flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.toggle.on { background: var(--royal); }
+.toggle-knob {
+  width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  position: absolute; top: 2px; left: 2px;
+  transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle.on .toggle-knob { transform: translateX(18px); }
+
+/* ── NOTIFICATIONS ── */
+.notif-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.notif-item:last-child { border-bottom: none; }
+.notif-icon-wrap {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.notif-unread { font-weight: 700; }
+
+/* ── TRANSFER ── */
+.transfer-arrow { font-size: 20px; color: var(--text3); text-align: center; padding: 8px 0; }
+
+/* ── PAGE TRANSITIONS ── */
+.page { display: none; }
+.page.active { display: block; animation: page-in .2s ease; }
+@keyframes page-in { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── SUPPLIER ── */
+.supplier-logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg3); display: flex; align-items: center;
+  justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.po-item {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.loyalty-star { color: var(--orange); font-size: 14px; }
+.inv-actions { display: flex; gap: 6px; }
+
+/* ── LIVE CLOCK in sidebar ── */
+#live-clock {
+  font-variant-numeric: tabular-nums; /* fixed-width digits — no jitter */
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+/* Pulse ring that radiates from the online dot */
+.branch-dot {
+  position: relative;
+}
+.branch-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--success);
+  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  opacity: 0;
+}
+@keyframes ping {
+  0%        { transform: scale(0.8); opacity: 0.75; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ── MISC UTILITIES ── */
+.text-sm { font-size: 12px; }
+.text-xs { font-size: 11px; }
+.text-muted { color: var(--text2); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--success); }
+.text-orange { color: var(--orange); }
+.text-royal { color: var(--royal-l); }
+.bold { font-weight: 700; }
+.semibold { font-weight: 600; }
+.code {
+  font-family: 'Courier New', monospace; font-size: 11px;
+  background: var(--bg3); padding: 2px 6px; border-radius: 4px; color: var(--royal-l);
+}
+
+/* Cart close button — hidden on desktop, CSS shows it on mobile */
+.cart-close-btn {
+  display: none;
+  position: absolute; top: 10px; right: 10px; z-index: 10;
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--card2);
+  color: var(--text2); cursor: pointer; font-size: 16px;
+  align-items: center; justify-content: center;
+}
+.cart-close-btn:hover { background: var(--bg3); }
+
+/* data-page CSS hook — FAB only floats when on POS page */
+body:not([data-page="pos"]) .cart-fab { display: none !important; }
+
+/* ✅ Mobile: cart toggle floating button — hidden on desktop */
+.cart-fab {
+  display: none; /* shown only on mobile via media query */
+  position: fixed;
+  bottom: 80px; right: 1rem;
+  z-index: 150;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff; font-size: 20px;
+  align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(255,140,66,.45);
+  cursor: pointer; border: none;
+  transition: transform 0.15s;
+  font-family: var(--font);
+}
+.cart-fab:active { transform: scale(0.93); }
+.cart-fab-count {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--danger); color: #fff;
+  font-size: 10px; font-weight: 700;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  /* Hide when 0 items via JS toggling .has-items on parent */
+  opacity: 0; transition: opacity 0.15s;
+}
+.cart-fab.has-items .cart-fab-count { opacity: 1; }
+
+/* ✅ Mobile: bottom nav bar */
+.mobile-bottom-nav {
+  display: none; /* hidden on desktop */
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 64px; background: var(--card);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  padding: 0 0.5rem;
+  align-items: center; justify-content: space-around;
+}
+.mobile-nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 10px; cursor: pointer; color: var(--text3);
+  font-size: 10px; font-weight: 600; border-radius: 8px;
+  transition: color 0.15s;
+  min-width: 44px;
+}
+.mobile-nav-item:active { background: var(--bg3); }
+.mobile-nav-item.active { color: var(--royal-l); }
+.mobile-nav-icon { font-size: 20px; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   Mobile-first overrides going from large → small
+═══════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────
+   TABLET / MEDIUM LAPTOPS  ≤ 1024px
+────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  /* KPI: 2 columns on tablet */
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Charts: stack vertically */
+  .chart-2col { grid-template-columns: 1fr; }
+
+  /* 2-col grid stays, 3-col drops to 2 */
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+
+  /* 4-col grid drops to 2 */
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+  /* Topbar: hide branch selector, show in sidebar instead */
+  .branch-select { display: none; }
+
+  /* POS: narrower cart panel on tablet */
+  .pos-page[style*="grid"] { grid-template-columns: 1fr 300px; }
+
+  /* Sidebar: auto-collapse on tablet */
+  .sidebar { width: var(--sidebar-collapsed-w); min-width: var(--sidebar-collapsed-w); }
+  .sidebar .logo-text,
+  .sidebar .logo-sub,
+  .sidebar .nav-label-txt,
+  .sidebar .nav-badge,
+  .sidebar .nav-group-label,
+  .sidebar .branch-name,
+  .sidebar .branch-role { opacity: 0; pointer-events: none; }
+
+  /* Expand sidebar when explicitly shown */
+  .sidebar.expanded {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+  }
+  .sidebar.expanded .logo-text,
+  .sidebar.expanded .logo-sub,
+  .sidebar.expanded .nav-label-txt,
+  .sidebar.expanded .nav-badge,
+  .sidebar.expanded .nav-group-label,
+  .sidebar.expanded .branch-name,
+  .sidebar.expanded .branch-role { opacity: 1; pointer-events: all; }
+}
+
+/* ──────────────────────────────────────────────────
+   MOBILE / SMALL TABLETS  ≤ 768px
+────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* ✅ MOBILE: overflow allowed on body for mobile content */
+  body { overflow: hidden; } /* keep header fixed */
+
+  /* Sidebar: hidden off-canvas, becomes a drawer */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    /* Start off-screen */
+    transform: translateX(-100%);
+    width: var(--sidebar-w) !important;
+    min-width: var(--sidebar-w) !important;
+    /* Restore all labels in mobile drawer */
+    z-index: 300;
+  }
+  .sidebar .logo-text,
+  .sidebar .logo-sub,
+  .sidebar .nav-label-txt,
+  .sidebar .nav-badge,
+  .sidebar .nav-group-label,
+  .sidebar .branch-name,
+  .sidebar .branch-role { opacity: 1 !important; pointer-events: all !important; }
+
+  /* ✅ Mobile drawer: slide in */
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar-backdrop { display: block; }
+
+  /* Main fills full width */
+  .main { width: 100%; }
+
+  /* Topbar adjustments */
+  .topbar { padding: 0 0.875rem; gap: 0.5rem; }
+  .page-title { font-size: 14px; }
+
+  /* Show mobile bottom nav; add padding to content */
+  .mobile-bottom-nav { display: flex; }
+  .content { padding-bottom: 80px; } /* above bottom nav */
+
+  /* KPI: 2 columns compact */
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-value { font-size: 18px; }
+  .kpi-icon { display: none; } /* hide decorative icon to save space */
+
+  /* Grids: all collapse to single column on mobile */
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .chart-2col { grid-template-columns: 1fr; }
+
+  /* Form rows: stack on mobile */
+  .form-row { grid-template-columns: 1fr; }
+  .form-row-3 { grid-template-columns: 1fr; }
+
+  /* ✅ MOBILE POS: Full-width product grid, cart as overlay */
+  /* Target the grid display state (JS sets display:grid, not .active class) */
+  .pos-page[style*="grid"] {
+    grid-template-columns: 1fr !important; /* single column: products only */
+    height: calc(100vh - var(--topbar-h) - 64px); /* minus bottom nav */
+    position: relative;
+  }
+  /* Products panel: full height, scrollable */
+  .pos-left {
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Cart panel: hidden off-screen to the right, slides in as full overlay */
+  .pos-right {
+    position: fixed !important;
+    top: var(--topbar-h);
+    left: 0; right: 0;
+    bottom: 64px; /* above bottom nav */
+    width: 100% !important;
+    height: auto !important;
+    transform: translateX(100%);
+    z-index: 150;
+    border-left: none;
+  }
+  .pos-right.cart-open { transform: translateX(0); }
+
+  /* Cart close button visible on mobile */
+  .cart-close-btn { display: flex; }
+
+  /* Show cart FAB on mobile (only on POS page via data-page hook) */
+  body[data-page="pos"] .cart-fab { display: flex; }
+
+  /* Inventory tabs: scrollable row */
+  #page-inventory .flex-between { flex-direction: column; align-items: flex-start; gap: 8px; }
+  #page-inventory .tabs { width: 100%; }
+  #page-inventory .flex.gap-2 { width: 100%; justify-content: flex-start; }
+
+  /* Flex-between: stack on mobile where needed */
+  .topbar-right .icon-btn:nth-child(3) { display: none; } /* hide extra icon on very small */
+
+  /* Modals: near-fullscreen on mobile */
+  .modal {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    max-height: 85vh;
+  }
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  /* Quick actions: 2 col */
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+  /* Section header: stack on mobile */
+  .flex-between.stack-mobile { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .section-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+  /* PO form row: single column */
+  #page-suppliers .grid-2 { grid-template-columns: 1fr; }
+
+  /* Toast: full width on mobile */
+  .toast-container { left: 1rem; right: 1rem; }
+  .toast { min-width: 0; }
+
+  /* Settings grid */
+  #page-settings .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ──────────────────────────────────────────────────
+   SMALL PHONES  ≤ 480px
+────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  html { font-size: 13px; } /* ✅ slightly smaller base */
+
+  /* KPI: stack to 2 cols, even more compact */
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .kpi-card { padding: 0.75rem; }
+  .kpi-label { font-size: 9px; }
+  .kpi-value { font-size: 16px; }
+  .kpi-change { font-size: 10px; }
+
+  /* Topbar: very minimal */
+  .topbar { padding: 0 0.75rem; }
+  .page-title { font-size: 13px; }
+  .avatar-btn { display: none; } /* save space; accessible from sidebar */
+
+  /* Product grid: 2 cols minimum */
+  .prod-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .prod-emoji { height: 50px; font-size: 24px; }
+  .prod-price { font-size: 12px; }
+
+  /* Cart footer totals: compact */
+  .grand-total { font-size: 18px; }
+  .pay-tabs { gap: 4px; }
+  .pay-tab { font-size: 10px; padding: 6px 2px; }
+
+  /* Tables: even smaller font */
+  td, th { padding: 8px 10px; font-size: 12px; }
+
+  /* Quick actions: 2x2 */
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+  /* Hide sidebar backdrop on very small (tap outside handles it) */
+  .section-title { font-size: 14px; }
+
+  /* Buttons: full-width in some contexts */
+  .mobile-full-btn { width: 100%; justify-content: center; }
+
+  /* Card padding reduced */
+  .card { padding: 12px; }
+  .card-sm { padding: 10px 12px; }
+}
+
+/* ──────────────────────────────────────────────────
+   LANDSCAPE MOBILE  orientation
+────────────────────────────────────────────────── */
+@media (max-width: 768px) and (orientation: landscape) {
+  /* Reduce chart heights to fit shorter viewport */
+  .chart-box-lg { height: 160px; }
+  .chart-box { height: 150px; }
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kpi-card { padding: 8px 10px; }
+
+  /* In landscape, restore side-by-side POS layout */
+  .pos-page[style*="grid"] {
+    grid-template-columns: 1fr 280px !important;
+    height: calc(100vh - var(--topbar-h) - 56px);
+  }
+  /* Cart panel is static again in landscape */
+  .pos-right {
+    position: static !important;
+    transform: none !important;
+    width: 280px !important;
+    height: 100% !important;
+    border-left: 1px solid var(--border);
+  }
+  /* Hide FAB and close button since cart is always visible in landscape */
+  .cart-fab { display: none !important; }
+  #cart-close-btn { display: none !important; }
+}
+
+/* ──────────────────────────────────────────────────
+   PRINT STYLES
+────────────────────────────────────────────────── */
+@media print {
+  .sidebar, .topbar, .mobile-bottom-nav, .cart-fab { display: none !important; }
+  .main { width: 100% !important; }
+  .content { overflow: visible !important; }
+}
+
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ✅ MOBILE: Sidebar backdrop overlay -->
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ APP SHELL ══ -->
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">Macrome</div>
+        <div class="logo-sub">Electronics</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Main</div>
+      <div class="nav-item active" onclick="navigate('dashboard',this)">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label-txt">Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="navigate('pos',this)">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label-txt">Point of Sale</span>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Management</div>
+      <div class="nav-item" onclick="navigate('inventory',this)">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label-txt">Inventory</span>
+        <span class="nav-badge" id="low-badge">0</span>
+      </div>
+      <div class="nav-item" onclick="navigate('analytics',this)">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label-txt">Analytics</span>
+      </div>
+      <div class="nav-item" onclick="navigate('suppliers',this)">
+        <span class="nav-icon">🚚</span>
+        <span class="nav-label-txt">Suppliers</span>
+      </div>
+      <div class="nav-item" onclick="navigate('customers',this)">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label-txt">Customers</span>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">System</div>
+      <div class="nav-item" onclick="navigate('settings',this)">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label-txt">Settings</span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="branch-pill" onclick="navigate('settings',document.querySelector('[onclick*=settings]'))">
+        <span class="branch-dot"></span>
+        <span class="branch-name" id="sidebar-branch">Main Branch</span>
+        <div class="branch-role" id="sidebar-status">Super Admin · <span id="live-clock"></span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- ══ TOPBAR ══ -->
+    <div class="topbar">
+      <!-- ✅ RESPONSIVE: hamburger works for all screen sizes -->
+      <button class="topbar-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation">☰</button>
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <!-- Hidden on mobile via media query -->
+        <select class="branch-select field" id="branch-selector" onchange="changeBranch(this.value)">
+          <option>Main Branch</option>
+          <option>Town Centre</option>
+          <option>Bus Stage</option>
+          <option>Market Branch</option>
+        </select>
+        <div class="icon-btn" onclick="openModal('notifModal')" title="Notifications">
+          🔔<span class="notif-dot"></span>
+        </div>
+        <div class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="theme-btn">🌙</div>
+        <div class="avatar-btn" title="Profile">SM</div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: DASHBOARD ══ -->
+    <div class="content page active" id="page-dashboard">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="chart-2col">
+        <div class="card">
+          <div class="flex-between mb-4">
+            <div class="section-title">Weekly Revenue</div>
+            <div class="tabs">
+              <div class="tab active">Week</div>
+              <div class="tab" onclick="switchChartView('month')">Month</div>
+            </div>
+          </div>
+          <div class="chart-box-lg"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-4">Sales by Category</div>
+          <div class="chart-box" style="height:170px"><canvas id="catChart"></canvas></div>
+          <div id="cat-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="card">
+          <div class="flex-between mb-4">
+            <div class="section-title">Recent Transactions</div>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('analytics',document.querySelector('[onclick*=analytics]'))">View All</button>
+          </div>
+          <!-- ✅ RESPONSIVE: table-wrap enables horizontal scroll on mobile -->
+          <div class="table-wrap" id="recent-txn-table"></div>
+        </div>
+        <div class="card">
+          <div class="flex-between mb-4">
+            <div class="section-title">⚠️ Low Stock Alerts</div>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('inventory',document.querySelector('[onclick*=inventory]'))">Manage</button>
+          </div>
+          <div id="low-stock-list"></div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="section-title mb-4">Quick Actions</div>
+        <!-- ✅ RESPONSIVE: grid-4 → 2x2 on mobile -->
+        <div class="grid-4">
+          <div class="quick-action" onclick="navigate('pos',document.querySelector('[onclick*=pos]'))">
+            <div class="quick-icon">💳</div><div class="quick-label">New Sale</div>
+          </div>
+          <div class="quick-action" onclick="openModal('addProductModal')">
+            <div class="quick-icon">➕</div><div class="quick-label">Add Product</div>
+          </div>
+          <div class="quick-action" onclick="openModal('transferModal')">
+            <div class="quick-icon">↔️</div><div class="quick-label">Transfer Stock</div>
+          </div>
+          <div class="quick-action" onclick="navigate('analytics',document.querySelector('[onclick*=analytics]'))">
+            <div class="quick-icon">📊</div><div class="quick-label">View Reports</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: POS ══ -->
+    <div class="pos-page" id="page-pos" style="display:none">
+      <!-- LEFT: Products -->
+      <div class="pos-left">
+        <!-- ✅ RESPONSIVE: search + scan stacked flex, wraps on mobile -->
+        <div class="flex gap-3 mb-3" style="flex-wrap:wrap">
+          <div class="search-bar" style="flex:1;min-width:160px">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search by name, SKU, barcode..." id="pos-search" oninput="filterProducts()">
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('barcodeModal')">📷 Scan</button>
+        </div>
+        <div class="cat-filters" id="cat-filters"></div>
+        <div class="prod-grid" id="prod-grid"></div>
+        <!-- ✅ MOBILE: Extra bottom padding for FAB and bottom nav -->
+        <div style="height:80px"></div>
+      </div>
+      <!-- RIGHT: Cart Panel -->
+      <div class="pos-right" id="cart-panel">
+        <!-- Cart close button: visible on mobile via CSS, hidden on desktop -->
+        <button class="cart-close-btn" id="cart-close-btn" onclick="toggleMobileCart(false)">✕</button>
+        <div class="cart-head">
+          <div class="flex-between">
+            <div class="section-title">🛒 Cart</div>
+            <div class="flex gap-2">
+              <button class="btn btn-warning btn-sm" onclick="holdSale()">⏸ Hold</button>
+              <button class="btn btn-danger btn-sm" onclick="clearCart()">🗑</button>
+            </div>
+          </div>
+          <div class="text-xs text-muted mt-3" id="cart-count">0 items</div>
+        </div>
+        <div class="cart-items" id="cart-items">
+          <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <div style="font-size:13px;font-weight:600">Cart is empty</div>
+            <div class="text-xs text-muted">Tap a product to add</div>
+          </div>
+        </div>
+        <div class="cart-foot">
+          <div class="totals-row">
+            <span class="totals-label">Subtotal</span>
+            <span class="totals-val" id="cart-subtotal">KES 0</span>
+          </div>
+          <div class="totals-row">
+            <span class="totals-label">Discount</span>
+            <div class="flex gap-2">
+              <input type="number" min="0" max="100" value="0" id="discount-inp"
+                style="width:52px;padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;text-align:center"
+                oninput="recalcCart()">
+              <span class="text-xs text-muted">%</span>
+            </div>
+          </div>
+          <div class="totals-row">
+            <span class="totals-label">VAT (16%)</span>
+            <span class="totals-val" id="cart-vat">KES 0</span>
+          </div>
+          <div class="divider"></div>
+          <div class="totals-row" style="margin-bottom:10px">
+            <span class="totals-label bold">TOTAL</span>
+            <span class="grand-total" id="cart-total">KES 0</span>
+          </div>
+          <div class="pay-tabs" id="pay-tabs">
+            <div class="pay-tab active" onclick="selectPayMethod(this,'Cash')">💵 Cash</div>
+            <div class="pay-tab" onclick="selectPayMethod(this,'M-Pesa')">📱 M-Pesa</div>
+            <div class="pay-tab" onclick="selectPayMethod(this,'Bank')">🏦 Bank</div>
+            <div class="pay-tab" onclick="selectPayMethod(this,'Split')">✂️ Split</div>
+          </div>
+          <button class="btn btn-orange btn-xl" id="checkout-btn" onclick="checkout()">💳 Charge KES 0</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: INVENTORY ══ -->
+    <div class="content page" id="page-inventory" style="display:none">
+      <!-- ✅ RESPONSIVE: wraps on mobile -->
+      <div class="flex-between mb-4" style="flex-wrap:wrap;gap:8px">
+        <div class="tabs" style="flex:1;min-width:0">
+          <div class="tab active" onclick="filterInvCat('All',this)">All</div>
+          <div class="tab" onclick="filterInvCat('Electronics',this)">Electronics</div>
+          <div class="tab" onclick="filterInvCat('Smartphones',this)">Phones</div>
+          <div class="tab" onclick="filterInvCat('Home Appliances',this)">Appliances</div>
+          <div class="tab" onclick="filterInvCat('Furniture',this)">Furniture</div>
+          <div class="tab" onclick="filterInvCat('Kitchenware',this)">Kitchen</div>
+          <div class="tab" onclick="filterInvCat('Accessories',this)">Accessories</div>
+        </div>
+        <div class="flex gap-2" style="flex-shrink:0">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('transferModal')">↔ Transfer</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('addProductModal')">+ Add Product</button>
+        </div>
+      </div>
+      <div class="search-bar mb-4" style="max-width:360px">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search products, SKU..." id="inv-search" oninput="filterInv()">
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th><th>SKU</th><th>Category</th>
+                <th>Retail Price</th><th>Wholesale</th><th>Cost</th>
+                <th>Stock</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: ANALYTICS ══ -->
+    <div class="content page" id="page-analytics" style="display:none">
+      <div class="kpi-grid" id="analytics-kpi"></div>
+      <div class="card mb-4">
+        <div class="flex-between mb-4" style="flex-wrap:wrap;gap:8px">
+          <div class="section-title">Branch Revenue Comparison</div>
+          <div class="flex gap-2">
+            <select class="field" style="width:auto;padding:5px 10px;font-size:12px">
+              <option>Last 6 Months</option><option>Last Year</option>
+            </select>
+            <button class="btn btn-ghost btn-sm">⬇ Export</button>
+          </div>
+        </div>
+        <div class="chart-box-lg"><canvas id="branchChart"></canvas></div>
+      </div>
+      <div class="grid-2 mb-4">
+        <div class="card">
+          <div class="section-title mb-4">Top Selling Products</div>
+          <div id="top-products-list"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-4">Profit Trend</div>
+          <div class="chart-box"><canvas id="profitChart"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title mb-4">All Transactions</div>
+          <div class="table-wrap" id="all-txn-table"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-4">Sales by Cashier</div>
+          <div id="cashier-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SUPPLIERS ══ -->
+    <div class="content page" id="page-suppliers" style="display:none">
+      <div class="flex-between mb-4" style="flex-wrap:wrap;gap:8px">
+        <div class="section-title">Supplier Database</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('addSupplierModal')">+ Add Supplier</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Supplier</th><th>Contact</th><th>Products</th><th>Balance</th><th>Orders</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="suppliers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title mb-4">Create Purchase Order</div>
+          <div class="form-group"><label>Supplier</label><select class="field" id="po-supplier"></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>Product</label><select class="field" id="po-product"></select></div>
+            <div class="form-group"><label>Quantity</label><input type="number" class="field" value="10" min="1"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Unit Cost (KES)</label><input type="number" class="field" value="5000"></div>
+            <div class="form-group"><label>Expected Delivery</label><input type="date" class="field" id="po-delivery-date"></div>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea class="field" rows="2" placeholder="Optional notes..."></textarea></div>
+          <button class="btn btn-primary" onclick="toast('✅ Purchase order created!','success')">Create Purchase Order</button>
+        </div>
+        <div class="card">
+          <div class="section-title mb-4">Recent Purchase Orders</div>
+          <div id="po-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: CUSTOMERS ══ -->
+    <div class="content page" id="page-customers" style="display:none">
+      <div class="flex-between mb-4" style="flex-wrap:wrap;gap:8px">
+        <div class="section-title">Customer Management</div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm">📤 Export</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('addCustomerModal')">+ Add Customer</button>
+        </div>
+      </div>
+      <!-- ✅ RESPONSIVE: grid-4 → 2x2 on mobile -->
+      <div class="grid-4 mb-4">
+        <div class="card-sm"><div class="text-xs text-muted mb-3">Total Customers</div><div class="section-title">342</div></div>
+        <div class="card-sm"><div class="text-xs text-muted mb-3">Active This Month</div><div class="section-title">128</div></div>
+        <div class="card-sm"><div class="text-xs text-muted mb-3">Loyalty Members</div><div class="section-title">89</div></div>
+        <div class="card-sm"><div class="text-xs text-muted mb-3">Total Credit</div><div class="section-title">KES 42K</div></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Loyalty Points</th><th>Purchases</th><th>Total Spent</th><th>Credit</th><th>Actions</th></tr></thead>
+            <tbody id="customers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SETTINGS ══ -->
+    <div class="content page" id="page-settings" style="display:none">
+      <!-- ✅ RESPONSIVE: grid-2 → single col on mobile -->
+      <div class="grid-2">
+        <div>
+          <div class="card mb-4">
+            <div class="section-title mb-4">🏪 Business Information</div>
+            <div class="form-group"><label>Business Name</label><input type="text" class="field" value="Macrome Electronics"></div>
+            <div class="form-group"><label>Location</label><input type="text" class="field" value="Chuka Town, Tharaka-Nithi County"></div>
+            <div class="form-row">
+              <div class="form-group"><label>Phone</label><input type="text" class="field" value="0712-345678"></div>
+              <div class="form-group"><label>Email</label><input type="text" class="field" value="info@macrome.co.ke"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>KRA PIN</label><input type="text" class="field" value="A123456789B"></div>
+              <div class="form-group"><label>M-Pesa Paybill</label><input type="text" class="field" value="400200"></div>
+            </div>
+            <button class="btn btn-primary" onclick="toast('✅ Business info saved!','success')">Save Changes</button>
+          </div>
+          <div class="card">
+            <div class="section-title mb-4">🏬 Branch Management</div>
+            <div id="branch-list"></div>
+            <button class="btn btn-ghost btn-sm mt-3" onclick="toast('Branch added!','success')">+ Add Branch</button>
+          </div>
+        </div>
+        <div>
+          <div class="card mb-4">
+            <div class="section-title mb-4">🎨 Display & Preferences</div>
+            <div class="setting-row">
+              <div><div class="semibold" style="font-size:13px">Dark Mode</div><div class="text-xs text-muted">Toggle dark/light theme</div></div>
+              <div class="toggle on" id="theme-toggle" onclick="toggleTheme()"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="semibold" style="font-size:13px">Low Stock Alerts</div><div class="text-xs text-muted">Notify when stock below reorder level</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="semibold" style="font-size:13px">Offline Mode</div><div class="text-xs text-muted">Continue selling without internet</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="semibold" style="font-size:13px">Sound Notifications</div><div class="text-xs text-muted">Audio alerts for sales & alerts</div></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="semibold" style="font-size:13px">Auto-print Receipt</div><div class="text-xs text-muted">Print receipt on every sale</div></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="form-group mt-3">
+              <label>Currency</label>
+              <select class="field"><option selected>KES — Kenyan Shilling</option><option>USD — US Dollar</option><option>UGX — Ugandan Shilling</option></select>
+            </div>
+            <div class="form-group"><label>VAT Rate (%)</label><input type="number" class="field" value="16"></div>
+          </div>
+          <div class="card">
+            <div class="section-title mb-4">👤 User Roles & Permissions</div>
+            <div id="roles-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-4">
+        <div class="section-title mb-4">⚙️ System Information</div>
+        <!-- ✅ RESPONSIVE: system info grid → 2 col on mobile -->
+        <div class="grid-4">
+          <div class="card-sm"><div class="text-xs text-muted mb-3">Version</div><div class="semibold">Macrome POS v1.0</div></div>
+          <div class="card-sm"><div class="text-xs text-muted mb-3">Database</div><div class="semibold">Supabase PostgreSQL</div></div>
+          <div class="card-sm"><div class="text-xs text-muted mb-3">Last Backup</div><div class="semibold">2 hours ago</div></div>
+          <div class="card-sm"><div class="text-xs text-muted mb-3">Uptime</div><div class="semibold text-success">99.8% ✅</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ✅ MOBILE: Cart floating action button (POS page) — hidden via CSS on desktop -->
+<button class="cart-fab" id="cart-fab" onclick="toggleMobileCart(true)">
+  🛒
+  <span class="cart-fab-count" id="cart-fab-count">0</span>
+</button>
+
+<!-- ✅ MOBILE: Bottom navigation bar -->
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+  <div class="mobile-nav-item active" onclick="mobileNav('dashboard',this)">
+    <span class="mobile-nav-icon">📊</span>
+    <span>Home</span>
+  </div>
+  <div class="mobile-nav-item" onclick="mobileNav('pos',this)">
+    <span class="mobile-nav-icon">💳</span>
+    <span>POS</span>
+  </div>
+  <div class="mobile-nav-item" onclick="mobileNav('inventory',this)">
+    <span class="mobile-nav-icon">📦</span>
+    <span>Stock</span>
+  </div>
+  <div class="mobile-nav-item" onclick="mobileNav('analytics',this)">
+    <span class="mobile-nav-icon">📈</span>
+    <span>Reports</span>
+  </div>
+  <div class="mobile-nav-item" onclick="mobileNav('settings',this)">
+    <span class="mobile-nav-icon">⚙️</span>
+    <span>Settings</span>
+  </div>
+</nav>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Receipt Modal -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal" style="width:340px">
+    <div class="modal-title">✅ Payment Successful</div>
+    <div id="receipt-content"></div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn btn-primary" style="flex:1" onclick="closeModal('receiptModal');newSale()">New Sale</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" id="addProductModal">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('addProductModal')">✕</button>
+    <div class="modal-title">➕ Add New Product</div>
+    <!-- ✅ RESPONSIVE: 3-col → 1-col on mobile -->
+    <div class="form-row-3">
+      <div class="form-group"><label>Product Name</label><input type="text" class="field" placeholder="e.g. Samsung 43 Smart TV"></div>
+      <div class="form-group"><label>SKU</label><input type="text" class="field" placeholder="TV-SAM-43"></div>
+      <div class="form-group"><label>Category</label>
+        <select class="field"><option>Electronics</option><option>Smartphones</option><option>Home Appliances</option><option>Kitchenware</option><option>Furniture</option><option>Accessories</option><option>Household</option></select>
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group"><label>Cost Price (KES)</label><input type="number" class="field" placeholder="0"></div>
+      <div class="form-group"><label>Retail Price (KES)</label><input type="number" class="field" placeholder="0"></div>
+      <div class="form-group"><label>Wholesale Price (KES)</label><input type="number" class="field" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Initial Stock</label><input type="number" class="field" placeholder="0"></div>
+      <div class="form-group"><label>Reorder Level</label><input type="number" class="field" placeholder="5"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Supplier</label><select class="field"><option>Samsung Kenya</option><option>Von Hotpoint</option><option>Bruhm Kenya</option><option>Chuka Furniture</option><option>Other</option></select></div>
+      <div class="form-group"><label>Warranty Period</label><select class="field"><option>No Warranty</option><option>3 Months</option><option>6 Months</option><option>12 Months</option><option>24 Months</option></select></div>
+    </div>
+    <div class="form-group"><label>Barcode</label><input type="text" class="field" placeholder="Auto-generated or enter manually"></div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn btn-primary" onclick="closeModal('addProductModal');toast('✅ Product added successfully!','success')">Add Product</button>
+      <button class="btn btn-ghost" onclick="closeModal('addProductModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transfer Stock Modal -->
+<div class="modal-overlay" id="transferModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('transferModal')">✕</button>
+    <div class="modal-title">↔️ Transfer Stock</div>
+    <div class="form-group"><label>Product</label><select class="field" id="transfer-product"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>From Branch</label>
+        <select class="field"><option>Main Branch</option><option>Town Centre</option><option>Bus Stage</option><option>Market Branch</option></select>
+      </div>
+      <div class="form-group"><label>To Branch</label>
+        <select class="field"><option>Town Centre</option><option>Main Branch</option><option>Bus Stage</option><option>Market Branch</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Quantity</label><input type="number" class="field" value="5" min="1"></div>
+    <div class="form-group"><label>Reason</label>
+      <select class="field"><option>Stock Balancing</option><option>Branch Request</option><option>Low Stock Emergency</option><option>Other</option></select>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn btn-primary" onclick="closeModal('transferModal');toast('✅ Stock transferred successfully!','success')">Confirm Transfer</button>
+      <button class="btn btn-ghost" onclick="closeModal('transferModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Barcode Scanner Modal -->
+<div class="modal-overlay" id="barcodeModal">
+  <div class="modal" style="width:340px;text-align:center">
+    <button class="modal-close" onclick="closeModal('barcodeModal')">✕</button>
+    <div class="modal-title">📷 Barcode Scanner</div>
+    <div style="background:var(--bg3);border-radius:12px;padding:30px;margin-bottom:16px;position:relative">
+      <div style="width:160px;height:120px;margin:0 auto;border:2px solid var(--royal-l);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative">
+        📦
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange);animation:scan 2s ease-in-out infinite"></div>
+      </div>
+      <style>@keyframes scan{0%,100%{top:0}50%{top:calc(100% - 2px)}}</style>
+      <div class="text-xs text-muted mt-3">Point camera at barcode</div>
+    </div>
+    <div class="form-group"><label>Or enter manually</label><input type="text" class="field" placeholder="Enter barcode number..."></div>
+    <div class="flex gap-2">
+      <button class="btn btn-primary" style="flex:1" onclick="closeModal('barcodeModal');toast('📦 Product found and added to cart!','success')">Search</button>
+      <button class="btn btn-ghost" onclick="closeModal('barcodeModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Modal -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal" style="width:400px;max-height:80vh;overflow-y:auto">
+    <div class="flex-between mb-4">
+      <div class="modal-title" style="margin-bottom:0">Notifications</div>
+      <button class="btn btn-ghost btn-sm">Mark all read</button>
+    </div>
+    <div id="notif-list"></div>
+    <button class="btn btn-ghost w-full mt-3" onclick="closeModal('notifModal')">Close</button>
+  </div>
+</div>
+
+<!-- Add Supplier Modal -->
+<div class="modal-overlay" id="addSupplierModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addSupplierModal')">✕</button>
+    <div class="modal-title">🚚 Add Supplier</div>
+    <div class="form-row">
+      <div class="form-group"><label>Supplier Name</label><input type="text" class="field" placeholder="Company name"></div>
+      <div class="form-group"><label>Contact Person</label><input type="text" class="field" placeholder="Name"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="text" class="field" placeholder="0700-000000"></div>
+      <div class="form-group"><label>Email</label><input type="text" class="field" placeholder="supplier@email.com"></div>
+    </div>
+    <div class="form-group"><label>Address</label><input type="text" class="field" placeholder="Nairobi, Kenya"></div>
+    <div class="form-group"><label>Products Supplied</label><input type="text" class="field" placeholder="TVs, Phones, etc."></div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn btn-primary" onclick="closeModal('addSupplierModal');toast('✅ Supplier added!','success')">Add Supplier</button>
+      <button class="btn btn-ghost" onclick="closeModal('addSupplierModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Customer Modal -->
+<div class="modal-overlay" id="addCustomerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addCustomerModal')">✕</button>
+    <div class="modal-title">👤 Add Customer</div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" class="field" placeholder="John Mwangi"></div>
+      <div class="form-group"><label>Phone</label><input type="text" class="field" placeholder="0712-345678"></div>
+    </div>
+    <div class="form-group"><label>Email (Optional)</label><input type="text" class="field" placeholder="customer@gmail.com"></div>
+    <div class="form-row">
+      <div class="form-group"><label>ID Number</label><input type="text" class="field" placeholder="National ID"></div>
+      <div class="form-group"><label>Customer Type</label><select class="field"><option>Retail</option><option>Wholesale</option><option>VIP</option></select></div>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn btn-primary" onclick="closeModal('addCustomerModal');toast('✅ Customer added!','success')">Add Customer</button>
+      <button class="btn btn-ghost" onclick="closeModal('addCustomerModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════════ */
+const BRANCHES = ['Main Branch','Town Centre','Bus Stage','Market Branch'];
+const CATEGORIES = ['All','Electronics','Smartphones','Home Appliances','Kitchenware','Furniture','Accessories','Household'];
+const PIE_COLORS = ['#0F4C81','#FF8C42','#22C55E','#F59E0B','#8B5CF6','#EF4444','#06B6D4'];
+
+let currentBranch = 0;
+let currentPayMethod = 'Cash';
+let cart = [];
+let invCatFilter = 'All';
+let isMobileCartOpen = false;
+
+const PRODUCTS = [
+  {id:1,name:'Samsung 43" Smart TV',cat:'Electronics',sku:'TV-SAM-43',price:48500,wholesale:42000,cost:36000,stock:[12,8,5,9],reorder:5,emoji:'📺',warranty:'24 months',supplier:'Samsung Kenya',barcode:'6001234560001'},
+  {id:2,name:'Sony 55" 4K Smart TV',cat:'Electronics',sku:'TV-SNY-55',price:89000,wholesale:78000,cost:65000,stock:[4,3,2,5],reorder:3,emoji:'📺',warranty:'24 months',supplier:'Sony Africa',barcode:'6001234560002'},
+  {id:3,name:'LG 32" HD TV',cat:'Electronics',sku:'TV-LG-32',price:22000,wholesale:19000,cost:15000,stock:[9,7,6,10],reorder:4,emoji:'📺',warranty:'24 months',supplier:'LG Kenya',barcode:'6001234560003'},
+  {id:4,name:'Bruhm Blender 1.5L',cat:'Home Appliances',sku:'BL-BRH-15',price:2800,wholesale:2300,cost:1800,stock:[25,18,22,30],reorder:10,emoji:'🍶',warranty:'12 months',supplier:'Bruhm Kenya',barcode:'6001234560004'},
+  {id:5,name:'Sayona Steam Iron',cat:'Home Appliances',sku:'IR-SAY-01',price:1200,wholesale:950,cost:700,stock:[40,35,28,45],reorder:15,emoji:'🔌',warranty:'6 months',supplier:'Sayona Kenya',barcode:'6001234560005'},
+  {id:6,name:'Ramtons Gas Cooker 4B',cat:'Home Appliances',sku:'GC-RAM-4B',price:18500,wholesale:16000,cost:13000,stock:[8,6,4,7],reorder:3,emoji:'🍳',warranty:'12 months',supplier:'Ramtons',barcode:'6001234560006'},
+  {id:7,name:'Von Hotpoint Fridge 300L',cat:'Home Appliances',sku:'FD-VON-300',price:42000,wholesale:38000,cost:31000,stock:[5,3,2,4],reorder:2,emoji:'🧊',warranty:'24 months',supplier:'Von Hotpoint',barcode:'6001234560007'},
+  {id:8,name:'Samsung Galaxy A54',cat:'Smartphones',sku:'SP-SAM-A54',price:38000,wholesale:34000,cost:28000,stock:[15,10,8,12],reorder:5,emoji:'📱',warranty:'12 months',supplier:'Samsung Kenya',barcode:'6001234560008'},
+  {id:9,name:'Tecno Spark 20',cat:'Smartphones',sku:'SP-TCN-S20',price:14500,wholesale:12500,cost:10000,stock:[22,18,14,20],reorder:8,emoji:'📱',warranty:'12 months',supplier:'Tecno Kenya',barcode:'6001234560009'},
+  {id:10,name:'iPhone 14 (128GB)',cat:'Smartphones',sku:'SP-APP-14',price:128000,wholesale:120000,cost:105000,stock:[3,2,1,3],reorder:2,emoji:'📱',warranty:'12 months',supplier:'Apple KE',barcode:'6001234560010'},
+  {id:11,name:'Itel Button Phone P33',cat:'Smartphones',sku:'BP-ITL-P33',price:1800,wholesale:1400,cost:1000,stock:[50,42,38,55],reorder:20,emoji:'📞',warranty:'6 months',supplier:'Itel Africa',barcode:'6001234560011'},
+  {id:12,name:'Type-C Charger 65W',cat:'Accessories',sku:'AC-CHG-65W',price:850,wholesale:650,cost:400,stock:[80,65,70,90],reorder:30,emoji:'🔌',warranty:'3 months',supplier:'Generic',barcode:'6001234560012'},
+  {id:13,name:'Non-stick Fry Pan Set',cat:'Kitchenware',sku:'KW-FRY-SET',price:2800,wholesale:2400,cost:1800,stock:[18,15,12,20],reorder:8,emoji:'🍳',warranty:'6 months',supplier:'Kitchen Plus',barcode:'6001234560013'},
+  {id:14,name:'Kitchen Utensil Set',cat:'Kitchenware',sku:'KW-UTL-SET',price:1500,wholesale:1200,cost:800,stock:[25,20,18,28],reorder:10,emoji:'🥄',warranty:'N/A',supplier:'Kitchen Plus',barcode:'6001234560014'},
+  {id:15,name:'Living Room Carpet 3x4',cat:'Household',sku:'HH-CAR-3X4',price:5500,wholesale:4800,cost:3500,stock:[10,8,6,12],reorder:4,emoji:'🏠',warranty:'N/A',supplier:'Carpet Zone',barcode:'6001234560015'},
+  {id:16,name:'MTB Bicycle 26"',cat:'Household',sku:'HH-BIC-26',price:9800,wholesale:8500,cost:6800,stock:[6,4,3,5],reorder:2,emoji:'🚲',warranty:'6 months',supplier:'Bicycle World',barcode:'6001234560016'},
+  {id:17,name:'TV Console Unit',cat:'Furniture',sku:'FN-TVC-01',price:8500,wholesale:7200,cost:5800,stock:[7,5,4,8],reorder:3,emoji:'🗄️',warranty:'N/A',supplier:'Chuka Furniture',barcode:'6001234560017'},
+  {id:18,name:'Coffee Table Glass Top',cat:'Furniture',sku:'FN-CT-01',price:7200,wholesale:6200,cost:4900,stock:[5,4,3,6],reorder:2,emoji:'☕',warranty:'N/A',supplier:'Chuka Furniture',barcode:'6001234560018'},
+  {id:19,name:'Extension Cable 10M',cat:'Accessories',sku:'AC-EXT-10M',price:1200,wholesale:950,cost:650,stock:[60,48,55,70],reorder:25,emoji:'🔌',warranty:'N/A',supplier:'Generic',barcode:'6001234560019'},
+  {id:20,name:'JBL Speaker Portable',cat:'Accessories',sku:'AC-JBL-PRT',price:8500,wholesale:7500,cost:6000,stock:[12,9,7,10],reorder:4,emoji:'🔊',warranty:'12 months',supplier:'JBL Kenya',barcode:'6001234560020'},
+];
+
+const SUPPLIERS = [
+  {id:1,name:'Samsung Kenya',contact:'0700-123456',email:'ke@samsung.com',products:'TVs, Phones',balance:320000,orders:12,status:'active'},
+  {id:2,name:'Von Hotpoint',contact:'0722-456789',email:'info@vonhotpoint.co.ke',products:'Fridges, Appliances',balance:0,orders:8,status:'active'},
+  {id:3,name:'Bruhm Kenya',contact:'0733-789012',email:'bruhm@ke.com',products:'Blenders, Mixers',balance:85000,orders:5,status:'active'},
+  {id:4,name:'Chuka Furniture',contact:'0711-234567',email:'chukafurn@gmail.com',products:'TV Consoles, Tables',balance:0,orders:3,status:'active'},
+  {id:5,name:'Tecno Kenya',contact:'0725-678901',email:'tecno@ke.com',products:'Smartphones',balance:150000,orders:9,status:'active'},
+  {id:6,name:'Ramtons',contact:'0799-012345',email:'ramtons@ke.com',products:'Gas Cookers',balance:0,orders:4,status:'inactive'},
+];
+
+const CUSTOMERS = [
+  {id:1,name:'John Mwangi',phone:'0712-345678',email:'john@gmail.com',points:2840,purchases:18,total:284000,credit:0,type:'Wholesale'},
+  {id:2,name:'Grace Wanjiku',phone:'0723-456789',email:'grace@gmail.com',points:1920,purchases:12,total:192000,credit:5000,type:'Retail'},
+  {id:3,name:'Peter Kamau',phone:'0734-567890',email:'peter@gmail.com',points:3100,purchases:24,total:310000,credit:0,type:'Wholesale'},
+  {id:4,name:'Sarah Njoroge',phone:'0745-678901',email:'sarah@gmail.com',points:890,purchases:7,total:89000,credit:0,type:'Retail'},
+  {id:5,name:'David Kiiru',phone:'0756-789012',email:'david@gmail.com',points:450,purchases:4,total:45000,credit:2000,type:'Retail'},
+  {id:6,name:'Mary Wambua',phone:'0767-890123',email:'mary@gmail.com',points:5200,purchases:32,total:520000,credit:0,type:'VIP'},
+];
+
+// ── Compute realistic timestamps anchored to right now ──────────────
+// Each transaction happened N minutes/hours before the current time.
+// Using a helper so times stay accurate whenever the demo is opened.
+function minsAgo(m) {
+  const d = new Date(Date.now() - m * 60 * 1000);
+  return d.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+const TRANSACTIONS = [
+  {id:'TXN-2841',customer:'John Mwangi',   items:3,total:52800, payment:'M-Pesa',status:'completed',branch:'Main Branch',   time:minsAgo(2),   cashier:'Alice K.'},
+  {id:'TXN-2840',customer:'Grace Wanjiku', items:1,total:38000, payment:'Cash',  status:'completed',branch:'Town Centre',   time:minsAgo(8),   cashier:'James M.'},
+  {id:'TXN-2839',customer:'Peter Kamau',   items:5,total:14200, payment:'Bank',  status:'completed',branch:'Market Branch', time:minsAgo(15),  cashier:'Alice K.'},
+  {id:'TXN-2838',customer:'Sarah Njoroge', items:2,total:91500, payment:'M-Pesa',status:'completed',branch:'Bus Stage',     time:minsAgo(22),  cashier:'Lucy N.'},
+  {id:'TXN-2837',customer:'Walk-in Customer',items:1,total:9800,payment:'Cash',  status:'refunded', branch:'Main Branch',   time:minsAgo(35),  cashier:'James M.'},
+  {id:'TXN-2836',customer:'David Kiiru',   items:4,total:127000,payment:'M-Pesa',status:'completed',branch:'Town Centre',   time:minsAgo(62),  cashier:'Lucy N.'},
+  {id:'TXN-2835',customer:'Mary Wambua',   items:2,total:18200, payment:'Cash',  status:'completed',branch:'Main Branch',   time:minsAgo(92),  cashier:'Alice K.'},
+];
+
+const WEEKLY = [
+  {day:'Mon',rev:184000,profit:52000},{day:'Tue',rev:212000,profit:61000},
+  {day:'Wed',rev:156000,profit:44000},{day:'Thu',rev:298000,profit:87000},
+  {day:'Fri',rev:345000,profit:99000},{day:'Sat',rev:421000,profit:124000},
+  {day:'Sun',rev:267000,profit:77000},
+];
+
+const MONTHLY_BRANCH = [
+  {m:'Jan',Main:520,Town:380,Bus:290,Market:410},
+  {m:'Feb',Main:480,Town:420,Bus:310,Market:380},
+  {m:'Mar',Main:610,Town:460,Bus:340,Market:430},
+  {m:'Apr',Main:580,Town:490,Bus:360,Market:470},
+  {m:'May',Main:720,Town:530,Bus:390,Market:510},
+  {m:'Jun',Main:650,Town:510,Bus:370,Market:490},
+];
+
+const NOTIFICATIONS = [
+  {icon:'⚠️',color:'rgba(245,158,11,.15)', title:'Low Stock Alert',  body:'Von Hotpoint Fridge 300L — only 2 units left at Bus Stage',          time:minsAgo(5),   unread:true},
+  {icon:'✅',color:'rgba(34,197,94,.15)',   title:'Sale Completed',   body:'TXN-2841 · KES 52,800 via M-Pesa at Main Branch',                     time:minsAgo(8),   unread:true},
+  {icon:'🚚',color:'rgba(59,130,246,.15)',  title:'Stock Received',   body:'Samsung Kenya delivered 20 units Samsung Galaxy A54',                  time:minsAgo(122), unread:true},
+  {icon:'🔄',color:'rgba(15,76,129,.15)',   title:'Stock Transfer',   body:'15 Extension Cables transferred: Main → Town Centre',                  time:minsAgo(245), unread:false},
+  {icon:'⚠️',color:'rgba(239,68,68,.15)',   title:'Out of Stock',     body:'iPhone 14 — Bus Stage is now out of stock',                           time:minsAgo(368), unread:false},
+  {icon:'📊',color:'rgba(139,92,246,.15)',  title:'Daily Report',     body:"Today's revenue: KES 421,000 — 18.2% above target",                   time:'Yesterday',  unread:false},
+];
+
+// ── Purchase Order dates: always N days in the future from today ────
+function futureDate(daysAhead) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.toLocaleDateString('en-KE', { year: 'numeric', month: '2-digit', day: '2-digit' })
+          .split('/').reverse().join('-'); // → YYYY-MM-DD
+}
+
+const PO_LIST = [
+  {id:'PO-1001',supplier:'Samsung Kenya', product:'Samsung Galaxy A54 x20',  total:560000, date:futureDate(-14), status:'delivered'},
+  {id:'PO-1002',supplier:'Von Hotpoint',  product:'Fridge 300L x5',           total:155000, date:futureDate(5),   status:'pending'},
+  {id:'PO-1003',supplier:'Bruhm Kenya',   product:'Blender 1.5L x30',         total:54000,  date:futureDate(10),  status:'transit'},
+  {id:'PO-1004',supplier:'Tecno Kenya',   product:'Tecno Spark 20 x25',       total:250000, date:futureDate(18),  status:'pending'},
+];
+
+/* ═══════════════════════════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════════════════════════ */
+const fmt = n => 'KES ' + Number(n).toLocaleString('en-KE');
+const fmtK = n => n>=1000000 ? (n/1000000).toFixed(1)+'M' : n>=1000 ? (n/1000).toFixed(0)+'K' : n;
+const isMobile = () => window.innerWidth <= 768;
+
+function getLowStock() {
+  return PRODUCTS.filter(p => p.stock[currentBranch] <= p.reorder);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE SIDEBAR LOGIC
+   Desktop: toggle collapsed/expanded (icon rail vs full)
+   Mobile: slide in/out as overlay drawer
+═══════════════════════════════════════════════════════════════════ */
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (isMobile()) {
+    // Mobile: toggle overlay drawer
+    const isOpen = sidebar.classList.contains('mobile-open');
+    if (isOpen) closeMobileSidebar();
+    else openMobileSidebar();
+  } else if (window.innerWidth <= 1024) {
+    // Tablet: toggle expanded over icon rail
+    sidebar.classList.toggle('expanded');
+    if (sidebar.classList.contains('expanded')) {
+      document.getElementById('sidebar-backdrop').classList.add('visible');
+      document.getElementById('sidebar-backdrop').style.display = 'block';
+    } else {
+      closeSidebarBackdrop();
+    }
+  } else {
+    // Desktop: toggle collapsed state
+    sidebar.classList.toggle('collapsed');
+  }
+}
+
+function openMobileSidebar() {
+  document.getElementById('sidebar').classList.add('mobile-open');
+  const bd = document.getElementById('sidebar-backdrop');
+  bd.style.display = 'block';
+  setTimeout(() => bd.classList.add('visible'), 10);
+}
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  closeSidebarBackdrop();
+}
+
+function closeSidebarBackdrop() {
+  const bd = document.getElementById('sidebar-backdrop');
+  bd.classList.remove('visible');
+  setTimeout(() => bd.style.display = 'none', 200);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════════════ */
+function navigate(page, el) {
+  // Close mobile sidebar on navigation
+  if (isMobile()) closeMobileSidebar();
+
+  // Update active nav item in sidebar
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  // Update mobile bottom nav
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+
+  // Hide all pages
+  document.querySelectorAll('.page,.pos-page').forEach(p => {
+    p.classList.remove('active');
+    p.style.display = 'none';
+  });
+
+  // Show target page
+  const target = document.getElementById('page-' + page);
+  if (target) {
+    if (page === 'pos') {
+      target.style.display = 'grid';
+      document.body.setAttribute('data-page', 'pos'); // CSS hook
+    } else {
+      target.style.display = 'block';
+      target.classList.add('active');
+      document.body.removeAttribute('data-page');
+      // Ensure cart panel is reset when leaving POS
+      document.getElementById('cart-panel').classList.remove('cart-open');
+    }
+  }
+
+  const titles = {
+    dashboard: 'Dashboard Overview', pos: 'Point of Sale',
+    inventory: 'Inventory', analytics: 'Analytics',
+    suppliers: 'Suppliers', customers: 'Customers', settings: 'Settings'
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+
+  if (page === 'pos') renderPOSProducts();
+  if (page === 'inventory') renderInventory();
+  if (page === 'analytics') renderAnalytics();
+  if (page === 'suppliers') renderSuppliers();
+  if (page === 'customers') renderCustomers();
+  if (page === 'settings') renderSettings();
+}
+
+/* Mobile bottom nav helper */
+function mobileNav(page, el) {
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  // Find the matching sidebar nav item
+  const sidebarEl = document.querySelector(`.nav-item[onclick*="${page}"]`);
+  navigate(page, sidebarEl);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MOBILE CART PANEL
+═══════════════════════════════════════════════════════════════════ */
+function toggleMobileCart(open) {
+  const cartPanel = document.getElementById('cart-panel');
+  isMobileCartOpen = open;
+  if (open) {
+    cartPanel.classList.add('cart-open');
+  } else {
+    cartPanel.classList.remove('cart-open');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════════════════════════════ */
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-btn').textContent = isDark ? '🌙' : '☀️';
+  const tog = document.getElementById('theme-toggle');
+  if (tog) tog.classList.toggle('on', isDark);
+  reRenderCharts();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════════════ */
+function toast(msg, type = 'info') {
+  const icons = {success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  const colors = {success:'var(--success)',error:'var(--danger)',warning:'var(--warning)',info:'var(--royal-l)'};
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="toast-icon" style="color:${colors[type]}">${icons[type]}</span><span>${msg}</span><span class="toast-dismiss" onclick="this.parentElement.remove()">✕</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   POS
+═══════════════════════════════════════════════════════════════════ */
+let posFilter = 'All';
+
+function renderPOSProducts() {
+  const filters = document.getElementById('cat-filters');
+  filters.innerHTML = '';
+  ['All','Electronics','Smartphones','Home Appliances','Kitchenware','Furniture','Accessories','Household'].forEach(c => {
+    const btn = document.createElement('div');
+    btn.className = 'cat-pill' + (c === posFilter ? ' active' : '');
+    btn.textContent = c;
+    btn.onclick = () => {
+      posFilter = c;
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderProductGrid();
+    };
+    filters.appendChild(btn);
+  });
+  renderProductGrid();
+}
+
+function renderProductGrid() {
+  const search = (document.getElementById('pos-search') || {value:''}).value.toLowerCase();
+  const grid = document.getElementById('prod-grid');
+  const filtered = PRODUCTS.filter(p => {
+    const ms = p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search) || p.barcode.includes(search);
+    const mc = posFilter === 'All' || p.cat === posFilter;
+    return ms && mc;
+  });
+  grid.innerHTML = filtered.map(p => {
+    const stock = p.stock[currentBranch];
+    const badge = stock === 0 ? '<span class="badge badge-red prod-stock-badge">Out</span>' :
+                  stock <= p.reorder ? '<span class="badge badge-orange prod-stock-badge">Low</span>' : '';
+    return `<div class="prod-card${stock===0?' out':''}" onclick="${stock>0?`addToCart(${p.id})`:''}">
+      ${badge}
+      <div class="prod-emoji">${p.emoji}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-sku">${p.sku}</div>
+      <div class="flex-between">
+        <div class="prod-price">${fmt(p.price)}</div>
+        <div style="font-size:10px;color:var(--text3)">${stock} left</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProducts() { renderProductGrid(); }
+
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    if (existing.qty >= p.stock[currentBranch]) { toast('⚠️ Max stock reached!','warning'); return; }
+    existing.qty++;
+  } else {
+    cart.push({...p, qty:1});
+  }
+  renderCart();
+  toast(`🛒 ${p.name.slice(0,20)} added`,'success');
+  // Update FAB badge
+  updateCartFab();
+}
+
+function updateCartFab() {
+  const count = cart.reduce((s,i) => s+i.qty, 0);
+  const fab = document.getElementById('cart-fab');
+  const badge = document.getElementById('cart-fab-count');
+  if (!fab) return;
+  badge.textContent = count;
+  // Toggle class — CSS .has-items shows the badge, no inline styles competing
+  fab.classList.toggle('has-items', count > 0);
+}
+
+function removeFromCart(id) { cart = cart.filter(i => i.id !== id); renderCart(); updateCartFab(); }
+function updateQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty = Math.max(0, item.qty + delta);
+  if (item.qty === 0) cart = cart.filter(i => i.id !== id);
+  renderCart();
+  updateCartFab();
+}
+
+function renderCart() {
+  const disc = Number((document.getElementById('discount-inp') || {value:0}).value) || 0;
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const discAmt = Math.round(subtotal * disc / 100);
+  const taxable = subtotal - discAmt;
+  const vat = Math.round(taxable * 0.16);
+  const total = taxable;
+  const container = document.getElementById('cart-items');
+  document.getElementById('cart-count').textContent = `${cart.length} item${cart.length!==1?'s':''} · ${cart.reduce((s,i)=>s+i.qty,0)} units`;
+  if (cart.length === 0) {
+    container.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div style="font-size:13px;font-weight:600">Cart is empty</div><div class="text-xs text-muted">Tap a product to add</div></div>';
+  } else {
+    container.innerHTML = cart.map(i => `
+      <div class="cart-item">
+        <div class="cart-emoji">${i.emoji}</div>
+        <div class="cart-info">
+          <div class="cart-name">${i.name}</div>
+          <div class="cart-unit">${fmt(i.price)} each</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div class="cart-controls">
+            <button class="qty-btn" onclick="updateQty(${i.id},-1)">−</button>
+            <span class="qty-num">${i.qty}</span>
+            <button class="qty-btn" onclick="updateQty(${i.id},1)">+</button>
+            <button class="qty-btn" onclick="removeFromCart(${i.id})" style="color:var(--danger)">×</button>
+          </div>
+          <div class="cart-line-price">${fmt(i.price * i.qty)}</div>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('cart-subtotal').textContent = fmt(subtotal);
+  document.getElementById('cart-vat').textContent = fmt(vat);
+  document.getElementById('cart-total').textContent = fmt(total);
+  document.getElementById('checkout-btn').textContent = `💳 Charge ${fmt(total)}`;
+}
+
+function recalcCart() { renderCart(); }
+
+function selectPayMethod(el, method) {
+  currentPayMethod = method;
+  document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function clearCart() { cart = []; renderCart(); updateCartFab(); }
+function holdSale() { toast('⏸ Sale held — resume from Held Sales','warning'); clearCart(); }
+
+function checkout() {
+  if (cart.length === 0) { toast('Cart is empty!','error'); return; }
+  const disc = Number((document.getElementById('discount-inp') || {value:0}).value) || 0;
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const discAmt = Math.round(subtotal * disc / 100);
+  const taxable = subtotal - discAmt;
+  const vat = Math.round(taxable * 0.16);
+  const total = taxable;
+  const now = new Date().toLocaleString('en-KE');
+  const txnId = 'TXN-' + Math.floor(2900 + Math.random() * 100);
+  const receipt = `
+    <div class="receipt">
+      <div class="receipt-logo">
+        <div style="font-size:28px;margin-bottom:4px">⚡</div>
+        <div class="receipt-biz">MACROME ELECTRONICS</div>
+        <div class="receipt-sub">Chuka Town, Tharaka-Nithi County</div>
+        <div class="receipt-sub">${BRANCHES[currentBranch]}</div>
+        <div class="receipt-sub">Tel: 0712-345678</div>
+      </div>
+      <div class="dashed"></div>
+      <div class="receipt-row"><span>${txnId}</span><span>${now}</span></div>
+      <div class="receipt-row"><span>Cashier:</span><span>Admin</span></div>
+      <div class="receipt-row"><span>Payment:</span><span>${currentPayMethod}</span></div>
+      <div class="dashed"></div>
+      ${cart.map(i=>`<div class="receipt-row"><span>${i.name.slice(0,22)} ×${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+      <div class="dashed"></div>
+      <div class="receipt-row"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+      ${disc>0?`<div class="receipt-row"><span>Discount (${disc}%)</span><span>-${fmt(discAmt)}</span></div>`:''}
+      <div class="receipt-row"><span>VAT 16%</span><span>${fmt(vat)}</span></div>
+      <div class="dashed"></div>
+      <div class="receipt-row receipt-total"><span>TOTAL</span><span>${fmt(total)}</span></div>
+      <div class="dashed"></div>
+      <div style="text-align:center;font-size:10px;margin-top:6px">Thank you for shopping at Macrome!<br>Returns within 7 days with receipt.<br>📞 0712-345678 | macrome.co.ke</div>
+    </div>`;
+  document.getElementById('receipt-content').innerHTML = receipt;
+  openModal('receiptModal');
+  // Close mobile cart on checkout
+  if (isMobile()) toggleMobileCart(false);
+}
+
+function newSale() { clearCart(); document.getElementById('discount-inp').value = 0; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   INVENTORY
+═══════════════════════════════════════════════════════════════════ */
+function filterInvCat(cat, el) {
+  invCatFilter = cat;
+  document.querySelectorAll('#page-inventory .tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderInventoryTable();
+}
+function filterInv() { renderInventoryTable(); }
+function renderInventory() { renderInventoryTable(); }
+
+function renderInventoryTable() {
+  const search = (document.getElementById('inv-search') || {value:''}).value.toLowerCase();
+  const tbody = document.getElementById('inv-tbody');
+  const filtered = PRODUCTS.filter(p => {
+    const ms = p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search);
+    const mc = invCatFilter === 'All' || p.cat === invCatFilter;
+    return ms && mc;
+  });
+  tbody.innerHTML = filtered.map(p => {
+    const stock = p.stock[currentBranch];
+    const pct = Math.min(100, Math.round(stock / (p.reorder * 4) * 100));
+    const statusBadge = stock === 0 ? '<span class="badge badge-red">Out of Stock</span>' :
+                        stock <= p.reorder ? '<span class="badge badge-orange">Low Stock</span>' :
+                        '<span class="badge badge-green">In Stock</span>';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:20px">${p.emoji}</span>
+        <div>
+          <div style="font-weight:600;font-size:13px">${p.name}</div>
+          <div style="font-size:10px;color:var(--text3)">${p.warranty} warranty</div>
+        </div>
+      </div></td>
+      <td><span class="code">${p.sku}</span></td>
+      <td><span class="badge badge-blue">${p.cat}</span></td>
+      <td><span style="font-weight:700">${fmt(p.price)}</span></td>
+      <td><span style="color:var(--text2)">${fmt(p.wholesale)}</span></td>
+      <td><span style="color:var(--text3)">${fmt(p.cost)}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;font-weight:700">${stock}</span>
+          <div style="flex:1;min-width:60px">
+            <div class="stock-bar"><div class="stock-fill" style="width:${pct}%;background:${stock===0?'var(--danger)':stock<=p.reorder?'var(--warning)':'var(--success)'}"></div></div>
+            <div style="font-size:10px;color:var(--text3)">Reorder: ${p.reorder}</div>
+          </div>
+        </div>
+      </td>
+      <td>${statusBadge}</td>
+      <td>
+        <div class="inv-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('addProductModal')">✏️</button>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('transferModal')">↔</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════════════════════════════════ */
+let charts = {};
+
+function chartDefaults() {
+  const isDarkMode = document.body.getAttribute('data-theme') === 'dark';
+  return {
+    gridColor: isDarkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+    labelColor: isDarkMode ? '#8A97B0' : '#6B7280',
+    tooltipBg: isDarkMode ? '#252D3F' : '#FFFFFF',
+    tooltipText: isDarkMode ? '#EAF0FB' : '#111827',
+  };
+}
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function reRenderCharts() {
+  const page = document.querySelector('.page.active') ||
+               (document.getElementById('page-pos').style.display === 'grid' ? document.getElementById('page-pos') : null);
+  if (!page) return;
+  const id = page.id.replace('page-', '');
+  if (id === 'dashboard') renderDashboardCharts();
+  if (id === 'analytics') renderAnalyticsCharts();
+}
+
+function renderDashboardCharts() {
+  const d = chartDefaults();
+  destroyChart('revenue'); destroyChart('cat');
+  const rc = document.getElementById('revenueChart');
+  if (rc) charts['revenue'] = new Chart(rc, {
+    type: 'bar',
+    data: {
+      labels: WEEKLY.map(x=>x.day),
+      datasets: [
+        {label:'Revenue',data:WEEKLY.map(x=>x.rev),backgroundColor:'rgba(15,76,129,0.8)',borderRadius:6},
+        {label:'Profit',data:WEEKLY.map(x=>x.profit),backgroundColor:'rgba(34,197,94,0.75)',borderRadius:6}
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {labels:{color:d.labelColor,font:{size:11}}},
+        tooltip: {backgroundColor:d.tooltipBg,titleColor:d.tooltipText,bodyColor:d.tooltipText,callbacks:{label:ctx=>'KES '+ctx.raw.toLocaleString()}}
+      },
+      scales: {
+        x: {grid:{color:d.gridColor},ticks:{color:d.labelColor,font:{size:10}}},
+        y: {grid:{color:d.gridColor},ticks:{color:d.labelColor,font:{size:10},callback:v=>'KES '+fmtK(v)}}
+      }
+    }
+  });
+
+  const catData = [{name:'Electronics',val:38},{name:'Smartphones',val:24},{name:'Appliances',val:18},{name:'Furniture',val:10},{name:'Others',val:10}];
+  const cc = document.getElementById('catChart');
+  if (cc) charts['cat'] = new Chart(cc, {
+    type: 'doughnut',
+    data: {labels:catData.map(x=>x.name),datasets:[{data:catData.map(x=>x.val),backgroundColor:PIE_COLORS,borderWidth:0,hoverOffset:6}]},
+    options: {responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{backgroundColor:d.tooltipBg,titleColor:d.tooltipText,bodyColor:d.tooltipText,callbacks:{label:ctx=>ctx.label+': '+ctx.raw+'%'}}}}
+  });
+  const legend = document.getElementById('cat-legend');
+  if (legend) legend.innerHTML = catData.map((c,i)=>`<span style="font-size:11px;display:flex;align-items:center;gap:4px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:2px;background:${PIE_COLORS[i]};display:inline-block"></span>${c.name}</span>`).join('');
+}
+
+function renderAnalyticsCharts() {
+  const d = chartDefaults();
+  destroyChart('branch'); destroyChart('profit2');
+  const bc = document.getElementById('branchChart');
+  if (bc) charts['branch'] = new Chart(bc, {
+    type: 'bar',
+    data: {
+      labels: MONTHLY_BRANCH.map(x=>x.m),
+      datasets: [
+        {label:'Main Branch',data:MONTHLY_BRANCH.map(x=>x.Main),backgroundColor:'rgba(15,76,129,.85)',borderRadius:4},
+        {label:'Town Centre',data:MONTHLY_BRANCH.map(x=>x.Town),backgroundColor:'rgba(255,140,66,.8)',borderRadius:4},
+        {label:'Bus Stage',data:MONTHLY_BRANCH.map(x=>x.Bus),backgroundColor:'rgba(34,197,94,.75)',borderRadius:4},
+        {label:'Market Branch',data:MONTHLY_BRANCH.map(x=>x.Market),backgroundColor:'rgba(245,158,11,.75)',borderRadius:4},
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {labels:{color:d.labelColor,font:{size:11}}},
+        tooltip: {backgroundColor:d.tooltipBg,titleColor:d.tooltipText,bodyColor:d.tooltipText,callbacks:{label:ctx=>'KES '+ctx.raw+'K'}}
+      },
+      scales: {
+        x: {grid:{color:d.gridColor},ticks:{color:d.labelColor,font:{size:10}}},
+        y: {grid:{color:d.gridColor},ticks:{color:d.labelColor,font:{size:10},callback:v=>'KES '+v+'K'}}
+      }
+    }
+  });
+  const pc = document.getElementById('profitChart');
+  if (pc) charts['profit2'] = new Chart(pc, {
+    type: 'line',
+    data: {
+      labels: WEEKLY.map(x=>x.day),
+      datasets: [{label:'Profit',data:WEEKLY.map(x=>x.profit),borderColor:'#22C55E',backgroundColor:'rgba(34,197,94,0.12)',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#22C55E',fill:true,tension:.35}]
+    },
+    options: {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:d.tooltipBg,titleColor:d.tooltipText,bodyColor:d.tooltipText,callbacks:{label:ctx=>'KES '+ctx.raw.toLocaleString()}}},scales:{x:{grid:{color:d.gridColor},ticks:{color:d.labelColor,font:{size:10}}},y:{grid:{color:d.gridColor},ticks:{color:d.labelColor,font:{size:10},callback:v=>'KES '+fmtK(v)}}}}
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════════════════ */
+function renderDashboard() {
+  const b = currentBranch;
+  const totalStock = PRODUCTS.reduce((s,p) => s + p.stock[b], 0);
+  const lowStock = getLowStock();
+
+  document.getElementById('kpi-grid').innerHTML = [
+    {label:"Today's Revenue",value:'KES 421K',change:'+18.2%',up:true,icon:'💰',color:'kpi-blue'},
+    {label:'Transactions',value:'127',change:'+9.4%',up:true,icon:'🧾',color:'kpi-orange'},
+    {label:'Items in Stock',value:totalStock,change:'-2.1%',up:false,icon:'📦',color:'kpi-green'},
+    {label:'Low Stock Alerts',value:lowStock.length,change:'+'+lowStock.length,up:false,icon:'⚠️',color:'kpi-red'},
+  ].map(k => `
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-accent" style="background:${k.color==='kpi-blue'?'var(--royal-xl)':k.color==='kpi-orange'?'var(--orange)':k.color==='kpi-green'?'var(--success)':'var(--danger)'}"></div>
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-change ${k.up?'kpi-up':'kpi-down'}">${k.change} vs last week</div>
+    </div>`).join('');
+
+  document.getElementById('recent-txn-table').innerHTML = `<table>
+    <thead><tr><th>ID</th><th>Customer</th><th>Branch</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>${TRANSACTIONS.slice(0,6).map(t=>`<tr>
+      <td><span style="color:var(--royal-l);font-weight:700;font-size:12px">${t.id}</span></td>
+      <td><div style="font-weight:500">${t.customer}</div><div class="text-xs text-muted">${t.time}</div></td>
+      <td><span class="text-xs text-muted">${t.branch}</span></td>
+      <td><span style="font-weight:700">${fmt(t.total)}</span></td>
+      <td><span class="badge ${t.status==='completed'?'badge-green':'badge-red'}">${t.status}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  const ls = getLowStock();
+  document.getElementById('low-stock-list').innerHTML = ls.length === 0
+    ? '<div style="color:var(--success);padding:20px 0;text-align:center">✅ All stock levels healthy</div>'
+    : ls.slice(0,6).map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span style="font-size:18px;flex-shrink:0">${p.emoji}</span>
+          <div style="min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+            <div class="text-xs text-muted">Stock: ${p.stock[b]} / Reorder: ${p.reorder}</div>
+          </div>
+        </div>
+        <span class="badge ${p.stock[b]===0?'badge-red':'badge-orange'}" style="flex-shrink:0">${p.stock[b]===0?'Out':'Low'}</span>
+      </div>`).join('');
+
+  updateLowBadge();
+  setTimeout(renderDashboardCharts, 50);
+}
+
+function updateLowBadge() {
+  const n = getLowStock().length;
+  const badge = document.getElementById('low-badge');
+  badge.textContent = n;
+  badge.style.display = n > 0 ? 'inline-flex' : 'none';
+}
+
+function changeBranch(val) {
+  currentBranch = BRANCHES.indexOf(val);
+  document.getElementById('sidebar-branch').textContent = val;
+  updateLowBadge();
+  renderDashboard();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ANALYTICS
+═══════════════════════════════════════════════════════════════════ */
+function renderAnalytics() {
+  document.getElementById('analytics-kpi').innerHTML = [
+    {label:'Monthly Revenue',value:'KES 2.84M',change:'+22.1%',up:true,icon:'📈',color:'kpi-blue'},
+    {label:'Gross Profit',value:'KES 812K',change:'+18.4%',up:true,icon:'💹',color:'kpi-green'},
+    {label:'Avg Transaction',value:'KES 18,240',change:'+5.2%',up:true,icon:'🧾',color:'kpi-orange'},
+    {label:'Total Customers',value:'342',change:'+28',up:true,icon:'👥',color:'kpi-blue'},
+  ].map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-change ${k.up?'kpi-up':'kpi-down'}">${k.change} this month</div>
+    </div>`).join('');
+
+  document.getElementById('top-products-list').innerHTML = PRODUCTS.slice(0,7).map((p,i) => {
+    const units = Math.max(4, 28-i*4);
+    const rev = units * p.price;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div class="rank-num" style="width:20px;font-size:16px;color:var(--text3)">${i+1}</div>
+      <span style="font-size:18px">${p.emoji}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div class="text-xs text-muted">${units} units sold</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:13px;font-weight:700;color:var(--royal-l)">KES ${fmtK(rev)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('all-txn-table').innerHTML = `<table>
+    <thead><tr><th>ID</th><th>Customer</th><th>Payment</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>${TRANSACTIONS.map(t=>`<tr>
+      <td><span style="color:var(--royal-l);font-size:12px;font-weight:700">${t.id}</span></td>
+      <td><div style="font-size:13px">${t.customer}</div><div class="text-xs text-muted">${t.time}</div></td>
+      <td><span class="badge badge-gray">${t.payment}</span></td>
+      <td><span style="font-weight:700">${fmt(t.total)}</span></td>
+      <td><span class="badge ${t.status==='completed'?'badge-green':'badge-red'}">${t.status}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  const cashiers = [{name:'Alice K.',sales:47,total:682000},{name:'James M.',sales:38,total:521000},{name:'Lucy N.',sales:29,total:418000},{name:'Brian O.',sales:13,total:178000}];
+  document.getElementById('cashier-stats').innerHTML = cashiers.map(c=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <div class="avatar">${c.name.split(' ').map(n=>n[0]).join('')}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${c.name}</div>
+          <div class="text-xs text-muted">${c.sales} sales · ${fmt(c.total)}</div>
+        </div>
+        <span class="badge badge-blue" style="flex-shrink:0">${Math.round(c.total/1000)}K</span>
+      </div>
+      <div class="progress"><div class="progress-fill" style="width:${Math.round(c.total/682000*100)}%;background:var(--royal-l)"></div></div>
+    </div>`).join('');
+
+  setTimeout(renderAnalyticsCharts, 50);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SUPPLIERS
+═══════════════════════════════════════════════════════════════════ */
+function renderSuppliers() {
+  document.getElementById('suppliers-tbody').innerHTML = SUPPLIERS.map(s=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:10px">
+      <div class="supplier-logo">${s.name[0]}</div>
+      <div>
+        <div style="font-weight:600;font-size:13px">${s.name}</div>
+        <div class="text-xs text-muted">${s.products}</div>
+      </div>
+    </div></td>
+    <td>${s.contact}<br><span style="font-size:11px;color:var(--text3)">${s.email}</span></td>
+    <td><span class="text-xs">${s.products}</span></td>
+    <td><span style="font-weight:700;color:${s.balance>0?'var(--danger)':'var(--success)'}">${s.balance>0?fmt(s.balance):'Settled'}</span></td>
+    <td><span class="badge badge-blue">${s.orders} orders</span></td>
+    <td><span class="badge ${s.status==='active'?'badge-green':'badge-gray'}">${s.status}</span></td>
+    <td><div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" onclick="toast('Creating PO...','info')">Order</button>
+      <button class="btn btn-ghost btn-sm">View</button>
+    </div></td>
+  </tr>`).join('');
+
+  const sel = document.getElementById('po-supplier');
+  if (sel) sel.innerHTML = SUPPLIERS.map(s=>`<option>${s.name}</option>`).join('');
+  const psel = document.getElementById('po-product');
+  if (psel) psel.innerHTML = PRODUCTS.map(p=>`<option>${p.name}</option>`).join('');
+
+  document.getElementById('po-list').innerHTML = PO_LIST.map(po=>`
+    <div class="po-item mb-3">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--royal-l)">${po.id}</div>
+        <div style="font-size:13px;font-weight:600;margin-top:2px">${po.supplier}</div>
+        <div class="text-xs text-muted">${po.product}</div>
+        <div class="text-xs text-muted">${po.date}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;font-size:14px">${fmt(po.total)}</div>
+        <span class="badge ${po.status==='delivered'?'badge-green':po.status==='transit'?'badge-yellow':'badge-gray'}" style="margin-top:4px">${po.status}</span>
+      </div>
+    </div>`).join('');
+
+  const ts = document.getElementById('transfer-product');
+  if (ts) ts.innerHTML = PRODUCTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CUSTOMERS
+═══════════════════════════════════════════════════════════════════ */
+function renderCustomers() {
+  document.getElementById('customers-tbody').innerHTML = CUSTOMERS.map(c=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:9px">
+      <div class="avatar">${c.name.split(' ').map(n=>n[0]).join('')}</div>
+      <div>
+        <div style="font-weight:600;font-size:13px">${c.name}</div>
+        <div class="text-xs text-muted">${c.email}</div>
+      </div>
+    </div></td>
+    <td>${c.phone}</td>
+    <td><div style="display:flex;align-items:center;gap:5px">
+      <span class="loyalty-star">⭐</span>
+      <span style="font-weight:700;color:var(--orange)">${c.points.toLocaleString()}</span>
+      <span class="text-xs text-muted">pts</span>
+    </div></td>
+    <td><span class="badge badge-blue">${c.purchases} orders</span></td>
+    <td><span style="font-weight:700">${fmt(c.total)}</span></td>
+    <td>${c.credit>0?`<span class="badge badge-orange">${fmt(c.credit)}</span>`:'<span class="badge badge-gray">None</span>'}</td>
+    <td><div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm">View</button>
+      <button class="btn btn-ghost btn-sm" onclick="toast('📱 SMS sent to ${c.name}!','success')">SMS</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════════════════════ */
+function renderSettings() {
+  document.getElementById('branch-list').innerHTML = BRANCHES.map((b,i)=>`
+    <div class="setting-row">
+      <div>
+        <div style="font-size:13px;font-weight:600">${b}</div>
+        <div class="text-xs text-muted">Manager · Chuka Town</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge badge-green">Active</span>
+        <button class="btn btn-ghost btn-sm">Edit</button>
+      </div>
+    </div>`).join('');
+
+  const roles = [
+    {role:'Super Admin',perms:'Full Access',users:1,color:'badge-red'},
+    {role:'Branch Manager',perms:'Branch Management, Reports',users:4,color:'badge-orange'},
+    {role:'Cashier',perms:'POS, View Products',users:8,color:'badge-blue'},
+    {role:'Inventory Manager',perms:'Inventory, Transfers',users:2,color:'badge-purple'},
+  ];
+  document.getElementById('roles-list').innerHTML = roles.map(r=>`
+    <div class="setting-row">
+      <div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span class="badge ${r.color}">${r.role}</span>
+          <span class="text-xs text-muted">${r.users} users</span>
+        </div>
+        <div class="text-xs text-muted" style="margin-top:3px">${r.perms}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm">Edit</button>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════════════════════════════════ */
+function renderNotifications() {
+  document.getElementById('notif-list').innerHTML = NOTIFICATIONS.map(n=>`
+    <div class="notif-item ${n.unread?'notif-unread':''}">
+      <div class="notif-icon-wrap" style="background:${n.color}">${n.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:${n.unread?700:500}">${n.title}</div>
+        <div class="text-xs text-muted" style="margin:2px 0">${n.body}</div>
+        <div class="text-xs" style="color:var(--text3)">${n.time}</div>
+      </div>
+      ${n.unread?'<div style="width:8px;height:8px;border-radius:50%;background:var(--royal-xl);flex-shrink:0"></div>':''}
+    </div>`).join('');
+}
+
+function switchChartView(view) { toast('Switching to ' + view + ' view...','info'); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE: Handle window resize
+   Adjust layout behavior when crossing breakpoints
+═══════════════════════════════════════════════════════════════════ */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const sidebar = document.getElementById('sidebar');
+
+    if (!isMobile()) {
+      // Desktop: close mobile drawer if open
+      sidebar.classList.remove('mobile-open');
+      closeSidebarBackdrop();
+      // Reset cart panel to static desktop position
+      const cartPanel = document.getElementById('cart-panel');
+      cartPanel.classList.remove('cart-open');
+      // Clear any leftover inline transform from mobile
+      cartPanel.style.transform = '';
+    }
+    // CSS media queries handle FAB and close-btn visibility automatically
+    // Re-render charts to adapt to new container size
+    reRenderCharts();
+  }, 250);
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIVE CLOCK — updates every second, shown in sidebar footer
+═══════════════════════════════════════════════════════════════════ */
+function startLiveClock() {
+  function tick() {
+    const el = document.getElementById('live-clock');
+    if (!el) return;
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString('en-KE', {
+      hour:   '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+  }
+  tick();                          // run immediately so there's no 1-second blank
+  setInterval(tick, 1000);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════════ */
+function init() {
+  renderDashboard();
+  renderNotifications();
+  const ts = document.getElementById('transfer-product');
+  if (ts) ts.innerHTML = PRODUCTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+
+  // ── Live clock ──────────────────────────────────────────────────
+  startLiveClock();
+
+  // ── Default PO delivery date to 14 days from today ──────────────
+  const dd = document.getElementById('po-delivery-date');
+  if (dd) {
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    dd.value = d.toISOString().split('T')[0]; // YYYY-MM-DD for <input type="date">
+  }
+}
+
+init();
+</script>
+</body>
+</html>
